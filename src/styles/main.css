@@ -1046,6 +1046,22 @@ html, body {
 .order-timer { color: #e2e8f0; font-variant-numeric: tabular-nums; }
 .order-timer.urgent { color: #fb7185; }
 
+.order-scenic-dot,
+.order-toggle-btn,
+.order-target {
+  display: none;
+}
+
+.order-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 2px;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 .order-title {
   font-size: 13.5px;
   font-weight: 700;
@@ -2167,5 +2183,459 @@ html, body {
   .stick-ring {
     width: 108px;
     height: 108px;
+  }
+}
+
+/* Mobile landscape: clear the top-center horizon completely by docking a compact,
+   tap-to-expand order pill under the top-left city strip */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud-top {
+    top: calc(6px + var(--safe-top));
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    grid-template-columns: minmax(0, auto) 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 4px;
+    column-gap: 8px;
+  }
+
+  .hud-left {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .city-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(11, 15, 25, 0.72);
+  }
+
+  .city-pill-main {
+    font-size: 11.5px;
+    max-width: 115px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .city-pill-sub,
+  #hudExplorerBtn [data-i18n="hudLandmarks"] {
+    display: none;
+  }
+
+  .hud-subrow {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+
+  .hud-chip {
+    font-size: 10px;
+    padding: 3px 7px;
+    background: rgba(11, 15, 25, 0.72);
+    white-space: nowrap;
+  }
+
+  .hud-center {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    align-items: flex-start;
+  }
+
+  .order-card {
+    pointer-events: auto;
+    cursor: pointer;
+    min-width: 176px;
+    max-width: min(252px, 40vw);
+    width: fit-content;
+    padding: 4px 9px 5px;
+    border-radius: 10px;
+    text-align: left;
+    background: rgba(11, 15, 25, 0.74);
+    backdrop-filter: blur(8px);
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  .order-top {
+    justify-content: flex-start;
+    gap: 5px;
+    font-size: 10px;
+    margin-bottom: 2px;
+    flex-wrap: nowrap;
+  }
+
+  .order-phase,
+  .order-vip {
+    padding: 1px 6px;
+    font-size: 9.5px;
+    white-space: nowrap;
+  }
+
+  .order-dist,
+  .order-timer {
+    white-space: nowrap;
+  }
+
+  .order-scenic-dot {
+    display: inline;
+    font-size: 10px;
+    line-height: 1;
+  }
+
+  .order-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    padding-left: 4px;
+    font-size: 11px;
+    color: var(--cyan);
+  }
+
+  .order-target {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .order-card:not(.is-expanded) .order-title,
+  .order-card:not(.is-expanded) .order-sub {
+    display: none;
+  }
+
+  .order-card:not(.is-expanded) .vip-meter {
+    margin-top: 3px;
+    gap: 0;
+  }
+
+  .order-card:not(.is-expanded) .vip-meter > span {
+    display: none;
+  }
+
+  .order-card:not(.is-expanded) .mini-bar {
+    height: 3.5px;
+  }
+
+  .order-card.is-expanded {
+    max-width: min(310px, 50vw);
+    padding: 6px 10px;
+    background: rgba(11, 15, 25, 0.9);
+  }
+
+  .order-card.is-expanded .order-target,
+  .order-card.is-expanded .order-scenic-dot {
+    display: none;
+  }
+
+  .order-card.is-expanded .order-title {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+
+  .order-card.is-expanded .order-sub {
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .order-card.is-expanded .vip-meter {
+    margin-top: 4px;
+    font-size: 10px;
+  }
+
+  .freeflight-card {
+    min-width: 0;
+    max-width: min(260px, 42vw);
+    padding: 4px 7px;
+    gap: 5px;
+    border-radius: 10px;
+    background: rgba(11, 15, 25, 0.74);
+  }
+
+  .freeflight-card .ff-badge {
+    display: none;
+  }
+
+  .freeflight-card .ff-select {
+    max-width: 145px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+
+  .hud-right {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    gap: 4px;
+  }
+
+  .wallet-pill {
+    padding: 3px 8px;
+    border-radius: 999px;
+    gap: 5px;
+    background: rgba(11, 15, 25, 0.72);
+  }
+
+  .wallet-val {
+    font-size: 13px;
+  }
+
+  .diff-pill {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+
+  .lang-btn {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  .hud-actions {
+    gap: 4px;
+  }
+
+  .hud-btn {
+    padding: 4px 6px;
+    font-size: 10.5px;
+    border-radius: 8px;
+    background: rgba(11, 15, 25, 0.74);
+  }
+
+  .explorer-drawer {
+    top: calc(34px + var(--safe-top));
+    left: calc(8px + var(--safe-left));
+    width: 245px;
+    max-height: calc(100vh - 48px);
+    z-index: 25;
+  }
+
+  /* Transient alerts now sit cleanly in the unobstructed top-center edge */
+  .flight-warnings {
+    top: calc(6px + var(--safe-top));
+    gap: 3px;
+  }
+
+  .warn-pill {
+    padding: 3px 10px;
+    font-size: 10.5px;
+  }
+
+  .fact-pill {
+    top: calc(6px + var(--safe-top));
+    max-width: min(360px, 46vw);
+    padding: 5px 11px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+
+  .keys-hint {
+    display: none;
+  }
+
+  /* Keep minimap, boost button, and right thumbstick cleanly separated */
+  .hud-minimap-wrap {
+    top: calc(62px + var(--safe-top));
+    bottom: auto;
+    right: calc(8px + var(--safe-right));
+    transform: scale(0.62);
+    transform-origin: top right;
+  }
+
+  .hud-bottom-left {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(6px + var(--safe-bottom));
+  }
+
+  .telemetry-card {
+    padding: 5px 9px;
+    width: 196px;
+    border-radius: 10px;
+    background: rgba(11, 15, 25, 0.74);
+  }
+
+  .bar-row {
+    margin-bottom: 3px;
+    gap: 5px;
+  }
+
+  .bar-lbl {
+    font-size: 9.5px;
+    width: 56px;
+    white-space: nowrap;
+  }
+
+  .bar-track {
+    height: 6px;
+  }
+
+  .bar-num {
+    font-size: 10px;
+    width: 30px;
+  }
+
+  .telem-nums {
+    font-size: 10.5px;
+  }
+
+  .telem-nums strong {
+    font-size: 12px;
+  }
+
+  .stick-zone {
+    bottom: calc(10px + var(--safe-bottom));
+    width: 108px;
+    height: 108px;
+  }
+
+  .stick-zone.left {
+    left: calc(16px + var(--safe-left));
+  }
+
+  .stick-zone.right {
+    right: calc(16px + var(--safe-right));
+  }
+
+  .stick-ring {
+    width: 98px;
+    height: 98px;
+  }
+
+  .stick-knob {
+    width: 42px;
+    height: 42px;
+  }
+
+  .touch-boost-btn {
+    right: calc(16px + var(--safe-right));
+    bottom: calc(124px + var(--safe-bottom));
+    padding: 6px 11px;
+    font-size: 10.5px;
+  }
+
+  .discovery-card {
+    bottom: calc(10px + var(--safe-bottom));
+    width: min(370px, 58vw);
+    padding: 10px 14px 12px;
+  }
+
+  .disc-landmark {
+    font-size: 16px;
+  }
+
+  .disc-fact {
+    margin: 5px 0;
+    font-size: 11.5px;
+  }
+}
+
+/* Narrow mobile portrait: prevent the center order card from being crushed between left/right HUD */
+@media (max-width: 600px) and (orientation: portrait) {
+  .hud-top {
+    top: calc(8px + var(--safe-top));
+    left: calc(8px + var(--safe-left));
+    right: calc(8px + var(--safe-right));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 6px;
+    column-gap: 6px;
+  }
+
+  .hud-left {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .hud-right {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .hud-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+  }
+
+  .order-card {
+    pointer-events: auto;
+    cursor: pointer;
+    width: min(340px, 100%);
+    max-width: 100%;
+    padding: 5px 10px;
+    text-align: left;
+  }
+
+  .order-top {
+    justify-content: flex-start;
+    gap: 6px;
+    font-size: 10.5px;
+  }
+
+  .order-scenic-dot {
+    display: inline;
+  }
+
+  .order-toggle-btn {
+    display: inline-flex;
+    margin-left: auto;
+    color: var(--cyan);
+  }
+
+  .order-target {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .order-card:not(.is-expanded) .order-title,
+  .order-card:not(.is-expanded) .order-sub {
+    display: none;
+  }
+
+  .order-card:not(.is-expanded) .vip-meter {
+    margin-top: 3px;
+  }
+
+  .order-card:not(.is-expanded) .vip-meter > span {
+    display: none;
+  }
+
+  .order-card.is-expanded .order-target,
+  .order-card.is-expanded .order-scenic-dot {
+    display: none;
+  }
+
+  .freeflight-card {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+
+  .hud-minimap-wrap {
+    top: calc(160px + var(--safe-top));
+    transform: scale(0.64);
+    transform-origin: top right;
+  }
+
+  .hud-bottom-left {
+    left: calc(10px + var(--safe-left));
+    transform: none;
+    bottom: calc(138px + var(--safe-bottom));
+  }
+
+  .flight-warnings,
+  .fact-pill {
+    top: calc(158px + var(--safe-top));
   }
 }

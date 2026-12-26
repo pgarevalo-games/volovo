@@ -101,9 +101,18 @@
             <div class="order-top">
               <span class="order-phase" id="hudOrderPhase">PICKUP</span>
               <span class="order-vip hidden" id="hudOrderVip">VIP</span>
+              <span class="order-scenic-dot hidden" id="hudOrderScenic" aria-hidden="true">✨</span>
               <span class="order-dist" id="hudOrderDist">420 m</span>
               <span class="order-timer" id="hudOrderTimer">01:45</span>
+              <button
+                type="button"
+                class="order-toggle-btn"
+                id="hudOrderToggleBtn"
+                aria-expanded="false"
+                aria-label="Show order details"
+              >▾</button>
             </div>
+            <div class="order-target" id="hudOrderTarget">Loading order…</div>
             <div class="order-title" id="hudOrderTitle">Loading order…</div>
             <div class="order-sub" id="hudOrderSub"></div>
             <div class="vip-meter hidden" id="hudVipMeter">
