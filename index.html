@@ -1,14 +1,33 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0f19" />
+    <meta name="application-name" content="Volovo" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Volovo" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Volovo — Reparto 3D con dron sobre mapas reales de España por las 50 provincias, Ceuta y Melilla (ES/EN)." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Volovo — 3D Spain Drone Delivery" />
+    <meta property="og:description" content="Stylized 3D quadcopter delivery game over real maps of Spain across 50 provinces plus Ceuta &amp; Melilla (ES/EN)." />
+    <meta property="og:url" content="https://games.pgarevalo.com/volovo/" />
+    <meta property="og:image" content="https://games.pgarevalo.com/volovo/assets/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Volovo — 3D Spain Drone Delivery" />
+    <meta name="twitter:description" content="Stylized 3D quadcopter delivery game over real maps of Spain across 50 provinces plus Ceuta &amp; Melilla (ES/EN)." />
+    <meta name="twitter:image" content="https://games.pgarevalo.com/volovo/assets/social-preview.png" />
     <title>Volovo — 3D Spain Drone Delivery</title>
-    <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+    <script defer src="/assets/analytics.js" data-optional="analytics"></script>
   </head>
   <body>
     <!-- Full-viewport 60 FPS Three.js Real-Map + Toy-City Canvas -->
@@ -217,6 +236,19 @@
             <button type="button" class="btn ghost" id="startGarageBtn" data-i18n="btnGarage">🔧 Garage</button>
             <button type="button" class="btn ghost" id="startAlbumBtn" data-i18n="btnPassportAlbum">🛂 Passport & Album</button>
             <button type="button" class="btn ghost" id="startSettingsBtn" data-i18n="btnSettings">⚙️ Settings</button>
+            <div id="install-app-wrap" class="install-app-wrap hidden">
+              <button type="button" id="btn-install-app" class="btn install-app-btn" aria-label="Crear acceso directo en la pantalla de inicio">
+                <span aria-hidden="true">📲</span>
+                <span data-i18n="installAppBtn">Instalar como app</span>
+              </button>
+            </div>
+            <a
+              id="btn-back-hub"
+              class="btn ghost hub-back-link"
+              href="https://games.pgarevalo.com/"
+              data-i18n="backHubBtn"
+              aria-label="Volver al catálogo de pgarevalo-games"
+            >← Todos los juegos</a>
             <button type="button" id="startLangBtn" class="lang-btn" aria-label="Switch interface language">
               <span class="lang-pill" data-lang="es">ES</span>
               <span class="lang-sep">/</span>
@@ -440,6 +472,26 @@
           <div class="settings-footer" id="inFlightPauseActions">
             <button type="button" class="btn primary" id="resumeFlightBtn" data-i18n="btnResumeFlight">▶ Resume Flight</button>
             <button type="button" class="btn ghost" id="returnToMapBtn" data-i18n="btnReturnMap">🗺️ Spain Map / Switch City</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS / iPadOS HOME-SCREEN INSTALL GUIDE MODAL -->
+    <div id="installIosModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installIosTitle">
+      <div class="modal-card narrow">
+        <div class="modal-head">
+          <h3 id="installIosTitle" data-i18n="installIosTitle">📲 Install Volovo</h3>
+          <button type="button" class="icon-close" id="installIosCloseX" aria-label="Close">×</button>
+        </div>
+        <div class="install-ios-body">
+          <p class="modal-copy" data-i18n="installIosSubtitle">Add a shortcut to your home screen to open Volovo full-screen like an app:</p>
+          <ol class="install-ios-steps">
+            <li data-i18n="installIosStep1">Tap the Share button (⬆) in your browser toolbar.</li>
+            <li data-i18n="installIosStep2">Choose "Add to Home Screen" and tap "Add".</li>
+          </ol>
+          <div class="settings-footer">
+            <button type="button" class="btn primary" id="installIosCloseBtn" data-i18n="installIosCloseBtn">Got it</button>
           </div>
         </div>
       </div>

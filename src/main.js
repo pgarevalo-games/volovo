@@ -110,6 +110,12 @@ class VolovoApp {
       startGarageBtn: document.getElementById('startGarageBtn'),
       startLangBtn: document.getElementById('startLangBtn'),
       hudLangBtn: document.getElementById('hudLangBtn'),
+      btnBackHub: document.getElementById('btn-back-hub'),
+      installAppWrap: document.getElementById('install-app-wrap'),
+      btnInstallApp: document.getElementById('btn-install-app'),
+      installIosModal: document.getElementById('installIosModal'),
+      installIosCloseX: document.getElementById('installIosCloseX'),
+      installIosCloseBtn: document.getElementById('installIosCloseBtn'),
       hudLayer: document.getElementById('hudLayer'),
       hudCityName: document.getElementById('hudCityName'),
       hudCitySub: document.getElementById('hudCitySub'),
@@ -253,12 +259,19 @@ class VolovoApp {
       modalEl: document.getElementById('quizModal'),
       cities: this.cities,
       sound: this.sound,
-      onUnlocked: (city) => {
+      onUnlocked: (city, bonusAmount) => {
         this.profile = getProfile();
         this.selectedCity = city;
         this.spainMap.setSelectedCity(city.id);
         this._refreshStartScreenCard();
         this.scene.previewCity(city);
+        this.trackEvent('province_unlock', {
+          city: city.id,
+          province: city.province,
+          region: city.region,
+          difficulty: this.settings.difficulty,
+          bonus: bonusAmount || 0,
+        });
       },
     });
 
@@ -269,6 +282,13 @@ class VolovoApp {
         this.profile = profile;
         this._syncWalletUi();
         this.scene.rebuildDroneModel(profile);
+      },
+      onUpgradePurchased: ({ key, newLevel, cost }) => {
+        this.trackEvent('upgrade_purchase', {
+          upgrade: key,
+          level: newLevel,
+          cost,
+        });
       },
       onResetDone: () => {
         this.profile = getProfile();
@@ -330,11 +350,151 @@ class VolovoApp {
     const toggleLang = () => {
       const next = getLang() === 'es' ? 'en' : 'es';
       this.settings = updateSettings({ lang: next });
-      setLang(next);
+      setLang(next, { persistShared: true });
       this._refreshLanguageEverywhere();
+      this.trackEvent('language_change', { lang: next });
     };
     this.el.startLangBtn?.addEventListener('click', toggleLang);
     this.el.hudLangBtn?.addEventListener('click', toggleLang);
+
+    // Mobile PWA install button & iOS home-screen guide modal
+    this.el.btnInstallApp?.addEventListener('click', () => {
+      this._handleInstallAppClick();
+    });
+    this.el.installIosCloseX?.addEventListener('click', () => this._closeInstallIosModal());
+    this.el.installIosCloseBtn?.addEventListener('click', () => this._closeInstallIosModal());
+    this.el.installIosModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.installIosModal) this._closeInstallIosModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.el.installIosModal && !this.el.installIosModal.classList.contains('hidden')) {
+        this._closeInstallIosModal();
+      }
+    });
+  }
+
+  trackEvent(name, params) {
+    if (typeof window.pgTrack === 'function') {
+      window.pgTrack(name, Object.assign({ game: 'volovo', lang: getLang() }, params));
+    }
+  }
+
+  _isStandaloneMode() {
+    const mqStandalone =
+      typeof window.matchMedia === 'function' &&
+      (window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches);
+    const iosStandalone = typeof window.navigator !== 'undefined' && window.navigator.standalone === true;
+    return Boolean(mqStandalone || iosStandalone);
+  }
+
+  _isIosMobileBrowser() {
+    if (typeof window.navigator === 'undefined') return false;
+    const ua = String(window.navigator.userAgent || '');
+    const isIosUa = /iphone|ipad|ipod/i.test(ua);
+    const isIpadOs = window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1;
+    return isIosUa || isIpadOs;
+  }
+
+  _updateHubBackLinkVisibility() {
+    if (!this.el.btnBackHub) return;
+    this.el.btnBackHub.classList.toggle('hidden', this._isStandaloneMode());
+  }
+
+  _updateInstallButtonVisibility() {
+    if (!this.el.installAppWrap) return;
+    if (this._isStandaloneMode()) {
+      this.el.installAppWrap.classList.add('hidden');
+      return;
+    }
+    const canInstall = Boolean(this._deferredInstallPrompt) || this._isIosMobileBrowser();
+    this.el.installAppWrap.classList.toggle('hidden', !canInstall);
+  }
+
+  _updateStandaloneUI() {
+    this._updateHubBackLinkVisibility();
+    this._updateInstallButtonVisibility();
+  }
+
+  _openInstallIosModal() {
+    this.el.installIosModal?.classList.remove('hidden');
+  }
+
+  _closeInstallIosModal() {
+    this.el.installIosModal?.classList.add('hidden');
+  }
+
+  async _handleInstallAppClick() {
+    if (this._deferredInstallPrompt) {
+      const promptEvent = this._deferredInstallPrompt;
+      this._deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        this.trackEvent('pwa_install', {
+          platform: 'native_prompt',
+          outcome: choice && choice.outcome ? choice.outcome : 'unknown',
+        });
+      } catch {}
+      this._updateInstallButtonVisibility();
+      return;
+    }
+
+    if (this._isIosMobileBrowser()) {
+      this.trackEvent('pwa_install', {
+        platform: 'ios_guide',
+        outcome: 'guide_opened',
+      });
+      this._openInstallIosModal();
+    }
+  }
+
+  _initPwaSupport() {
+    this._deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this._deferredInstallPrompt = e;
+      this._updateInstallButtonVisibility();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this._deferredInstallPrompt = null;
+      this._closeInstallIosModal();
+      this._updateStandaloneUI();
+      this.trackEvent('pwa_install', {
+        platform: 'native_prompt',
+        outcome: 'installed',
+      });
+    });
+
+    if (typeof window.matchMedia === 'function') {
+      ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)'].forEach((query) => {
+        const mq = window.matchMedia(query);
+        if (mq && typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', () => this._updateStandaloneUI());
+        }
+      });
+    }
+
+    this._updateStandaloneUI();
+
+    const isSecureHost =
+      window.location &&
+      (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1');
+    if (isSecureHost && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      const registerSw = () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      };
+      if (document.readyState === 'complete') {
+        registerSw();
+      } else {
+        window.addEventListener('load', registerSw, { once: true });
+      }
+    }
   }
 
   _refreshLanguageEverywhere() {
@@ -500,8 +660,9 @@ class VolovoApp {
   }
 
   _boot() {
-    const initialLang = this.settings.lang || detectDefaultLang();
+    const initialLang = detectDefaultLang(this.settings.lang);
     setLang(initialLang);
+    this._initPwaSupport();
     this._syncMuteIcon();
     this.scene.init({
       mapStyle: this.settings.mapStyle || 'voyager',
@@ -641,6 +802,16 @@ class VolovoApp {
         }),
         4000
       );
+
+      this.trackEvent('game_start', {
+        city: city.id,
+        province: city.province,
+        region: city.region,
+        mode: this.settings.gameMode,
+        difficulty: this.settings.difficulty,
+        map_style: this.settings.mapStyle || 'voyager',
+        time_of_day: this.settings.timeOfDay,
+      });
     } catch (err) {
       console.error('Flight launch failed:', err);
       this.el.launchStatus.textContent = t('statusError');
@@ -914,6 +1085,11 @@ class VolovoApp {
     } else {
       this.showFactPill(t('pillPostcardTip', { city: this.activeCity.name }), 3800);
     }
+
+    this.trackEvent('postcard_capture', {
+      city: this.activeCity.id,
+      stamped: Boolean(insideRing),
+    });
   }
 
   _discoverLandmark(lm, showPill = true) {
@@ -925,6 +1101,11 @@ class VolovoApp {
     this._syncDiscoveredCountUi();
     const { newlyMasteredProvince, earnedRegions } = evaluateMasteryAndRegions(this.activeCity.id);
     this._announceMasteryAndRegions(newlyMasteredProvince, earnedRegions);
+
+    this.trackEvent('landmark_discover', {
+      city: this.activeCity.id,
+      landmark_id: lm.id,
+    });
 
     if (showPill) {
       this.sound.playDiscoveryChime();
@@ -1039,6 +1220,15 @@ class VolovoApp {
                 city: this.activeCity,
                 fact: localizeLandmarkFact(completed.dropoff, this.activeCity),
                 payoutLine: `+€${completed.totalPayout}${extras.length ? `  (${extras.join(' · ')})` : ''}`,
+              });
+
+              this.trackEvent('delivery_complete', {
+                city: this.activeCity.id,
+                difficulty: this.settings.difficulty,
+                payout: completed.totalPayout,
+                vip_type: completed.vipType || 'standard',
+                scenic_collected: Boolean(b.scenicBonus > 0),
+                is_new_pb: Boolean(ghostRes.isNewPB),
               });
 
               this._spawnNextOrder();
@@ -1207,6 +1397,14 @@ class VolovoApp {
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  window.__volovo = new VolovoApp();
-});
+function bootVolovo() {
+  if (!window.__volovo) {
+    window.__volovo = new VolovoApp();
+  }
+}
+
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootVolovo, { once: true });
+} else {
+  bootVolovo();
+}
