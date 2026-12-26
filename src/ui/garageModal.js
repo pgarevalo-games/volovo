@@ -11,10 +11,11 @@ import {
 import { t } from '../i18n.js';
 
 export class GarageModal {
-  constructor({ modalEl, sound, onProfileChanged, onResetDone }) {
+  constructor({ modalEl, sound, onProfileChanged, onUpgradePurchased, onResetDone }) {
     this.modalEl = modalEl;
     this.sound = sound;
     this.onProfileChanged = onProfileChanged;
+    this.onUpgradePurchased = onUpgradePurchased;
     this.onResetDone = onResetDone;
     this._resetArmed = false;
   }
@@ -133,10 +134,12 @@ export class GarageModal {
 
     body.querySelectorAll('.buy-upgrade-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const res = purchaseUpgrade(btn.dataset.key);
+        const key = btn.dataset.key;
+        const res = purchaseUpgrade(key);
         if (res.ok) {
           this.sound?.playPayoutSound();
           this.onProfileChanged?.(res.profile);
+          this.onUpgradePurchased?.({ key, newLevel: res.newLevel, cost: res.cost });
           this.render();
         }
       });

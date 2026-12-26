@@ -1,11 +1,23 @@
 import { CITY_HINTS_ES, LANDMARK_FACTS_ES } from './data/contentEs.js';
 
-let currentLang = 'en';
+export const SHARED_LANG_KEY = 'pgarevalo_games_lang';
+
+let currentLang = 'es';
 
 const DICT = {
   en: {
     pageTitle: 'Volovo — 3D Spain Drone Delivery',
     brandSubtitle: 'Stylized 3D Toy-City Drone Delivery over Real Maps of Spain',
+    backHubBtn: '← All Games',
+    backHubAria: 'Back to pgarevalo-games hub',
+    installAppBtn: 'Install as App',
+    installAppAria: 'Add shortcut to home screen',
+    installIosTitle: '📲 Install Volovo',
+    installIosSubtitle: 'Add a shortcut to your home screen to open Volovo full-screen like an app:',
+    installIosStep1: 'Tap the Share button (⬆) in your browser toolbar.',
+    installIosStep2: 'Choose "Add to Home Screen" and tap "Add".',
+    installIosCloseBtn: 'Got it',
+    albumStampBadge: '🏅 STAMP',
     startUnlocked: 'Unlocked',
     startFreeMode: '52/52 (Free Mode)',
     btnGarage: '🔧 Garage',
@@ -257,6 +269,16 @@ const DICT = {
   es: {
     pageTitle: 'Volovo — Reparto 3D con Dron por España',
     brandSubtitle: 'Reparto 3D con dron sobre mapas reales de España',
+    backHubBtn: '← Todos los juegos',
+    backHubAria: 'Volver al catálogo de pgarevalo-games',
+    installAppBtn: 'Instalar como app',
+    installAppAria: 'Crear acceso directo en la pantalla de inicio',
+    installIosTitle: '📲 Instalar Volovo',
+    installIosSubtitle: 'Añade un acceso directo a tu pantalla de inicio para abrir Volovo a pantalla completa como una app:',
+    installIosStep1: 'Pulsa el botón Compartir (⬆) en la barra del navegador.',
+    installIosStep2: 'Elige «Añadir a pantalla de inicio» y pulsa «Añadir».',
+    installIosCloseBtn: 'Entendido',
+    albumStampBadge: '🏅 SELLO',
     startUnlocked: 'Desbloqueadas',
     startFreeMode: '52/52 (Modo Libre)',
     btnGarage: '🔧 Taller',
@@ -506,21 +528,52 @@ const DICT = {
   },
 };
 
-export function detectDefaultLang() {
+export function detectDefaultLang(savedFallback = '') {
   try {
-    const nav = (navigator.language || navigator.userLanguage || '').toLowerCase();
-    return nav.startsWith('es') ? 'es' : 'en';
-  } catch {
-    return 'en';
-  }
+    if (typeof window !== 'undefined' && window.location && window.location.search) {
+      const param = new URLSearchParams(window.location.search).get('lang');
+      if (param === 'es' || param === 'en') {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.setItem(SHARED_LANG_KEY, param);
+          }
+        } catch {}
+        return param;
+      }
+    }
+    if (typeof localStorage !== 'undefined') {
+      const shared = localStorage.getItem(SHARED_LANG_KEY);
+      if (shared === 'es' || shared === 'en') return shared;
+    }
+    if (savedFallback === 'es' || savedFallback === 'en') return savedFallback;
+    if (typeof navigator !== 'undefined') {
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : (navigator.language ? [navigator.language] : []);
+      for (const l of langs) {
+        const low = String(l || '').toLowerCase();
+        if (low.startsWith('es')) return 'es';
+        if (low.startsWith('en')) return 'en';
+      }
+      if (langs.length > 0) return 'en';
+    }
+  } catch {}
+  return 'es';
 }
 
 export function getLang() {
   return currentLang;
 }
 
-export function setLang(lang) {
-  currentLang = lang === 'es' ? 'es' : 'en';
+export function setLang(lang, { persistShared = false } = {}) {
+  currentLang = lang === 'en' ? 'en' : 'es';
+  if (persistShared) {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(SHARED_LANG_KEY, currentLang);
+      }
+    } catch {}
+  }
   document.documentElement.lang = currentLang;
   document.title = t('pageTitle');
   applyStaticTranslations();
@@ -578,4 +631,9 @@ export function applyStaticTranslations() {
       pill.classList.toggle('is-selected', pill.dataset.lang === currentLang);
     });
   });
+
+  const backHubEl = document.getElementById('btn-back-hub');
+  if (backHubEl) backHubEl.setAttribute('aria-label', t('backHubAria'));
+  const installBtnEl = document.getElementById('btn-install-app');
+  if (installBtnEl) installBtnEl.setAttribute('aria-label', t('installAppAria'));
 }

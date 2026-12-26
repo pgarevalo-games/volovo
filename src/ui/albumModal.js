@@ -63,7 +63,7 @@ export class AlbumModal {
               <div class="postcard-item">
                 <img src="${card.dataUrl}" alt="${card.landmarkName}" loading="lazy" />
                 <div class="postcard-meta">
-                  <div class="pc-title">${card.landmarkName} ${card.stamped ? '<span class="pc-stamp">🏅 STAMP</span>' : ''}</div>
+                  <div class="pc-title">${card.landmarkName} ${card.stamped ? `<span class="pc-stamp">${t('albumStampBadge')}</span>` : ''}</div>
                   <div class="pc-loc">${card.cityName} (${card.province}) · ${card.region}</div>
                   ${card.fact ? `<div class="pc-fact">${card.fact}</div>` : ''}
                   <div class="pc-foot">
