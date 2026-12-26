@@ -133,15 +133,30 @@ export const FLAGSHIP_ROADS = {
         [40.4292, -3.7022],
       ],
     },
-    // Paseo de la Castellana (Cuatro Torres & Chamartín)
+    // Paseo de la Castellana (Colón -> Nuevos Ministerios -> Bernabéu -> Cuatro Torres)
     {
-      name: 'Paseo de la Castellana Norte',
+      name: 'Paseo de la Castellana',
       type: 'road',
       pts: [
+        [40.4256, -3.6904],
+        [40.4335, -3.6897],
+        [40.4430, -3.6906],
+        [40.4530, -3.6902],
         [40.4655, -3.6895],
         [40.4718, -3.6886],
         [40.4775, -3.6877],
         [40.4832, -3.6869],
+      ],
+    },
+    // Paseo de la Virgen del Puerto (Palacio Real -> Madrid Río)
+    {
+      name: 'Paseo de la Virgen del Puerto',
+      type: 'road',
+      pts: [
+        [40.4202, -3.7204],
+        [40.4152, -3.7208],
+        [40.4106, -3.7192],
+        [40.4058, -3.7175],
       ],
     },
     // Carabanchel General Ricardos

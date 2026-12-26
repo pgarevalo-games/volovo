@@ -92,9 +92,6 @@
               <span id="hudWindText">9 km/h</span>
               <span id="hudWindArrow" class="wind-arrow">↑</span>
             </div>
-            <button type="button" class="hud-chip map-style-chip" id="hudMapStyleBtn" title="Switch Ground Map Style">
-              🗺️ <span id="hudMapStyleLabel">Game Map</span>
-            </button>
           </div>
         </div>
 
@@ -307,18 +304,12 @@
               </div>
 
               <div class="selector-group">
-                <label data-i18n="labelMapLight">Ground Map & Lighting</label>
-                <div class="dual-seg-row">
-                  <div class="seg-control" id="mapStyleSelector">
-                    <button type="button" data-val="voyager" class="active" data-i18n="mapShort">🗺️ Map</button>
-                    <button type="button" data-val="satellite" data-i18n="satShort">🛰️ Sat</button>
-                  </div>
-                  <div class="seg-control four" id="timeSelector">
-                    <button type="button" data-val="live" class="active" data-i18n="timeLive">Live</button>
-                    <button type="button" data-val="day" data-i18n="timeDay">Day</button>
-                    <button type="button" data-val="sunset" data-i18n="timeDusk">Dusk</button>
-                    <button type="button" data-val="night" data-i18n="timeNight">Night</button>
-                  </div>
+                <label data-i18n="labelMapLight">Lighting</label>
+                <div class="seg-control four" id="timeSelector">
+                  <button type="button" data-val="live" class="active" data-i18n="timeLive">Live</button>
+                  <button type="button" data-val="day" data-i18n="timeDay">Day</button>
+                  <button type="button" data-val="sunset" data-i18n="timeDusk">Dusk</button>
+                  <button type="button" data-val="night" data-i18n="timeNight">Night</button>
                 </div>
               </div>
 
@@ -393,17 +384,6 @@
           <button type="button" class="icon-close" id="settingsCloseBtn">×</button>
         </div>
         <div class="settings-body">
-          <div class="setting-row">
-            <div>
-              <strong data-i18n="setMapTitle">Real-World Ground Map</strong>
-              <small data-i18n="setMapDesc">Stylized street map (with Spanish road names) or aerial satellite</small>
-            </div>
-            <select id="setMapStyle" class="ctrl-select">
-              <option value="voyager" data-i18n="setMapOptStreet">🗺️ Game Map (Real Streets)</option>
-              <option value="satellite" data-i18n="setMapOptSat">🛰️ Real Satellite (Esri)</option>
-            </select>
-          </div>
-
           <div class="setting-row">
             <div>
               <strong data-i18n="setTimeTitle">Time of Day</strong>

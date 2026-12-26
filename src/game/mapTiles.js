@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isTouchDevice } from './input.js';
 
 const EARTH_R = 6378137;
 const DEG2RAD = Math.PI / 180;
@@ -58,20 +59,24 @@ function createFallbackTileTexture() {
   c.height = 256;
   const ctx = c.getContext('2d');
 
-  ctx.fillStyle = '#e8e2d2';
+  // Warm Mediterranean illustrated street-map base (limestone roads, terracotta blocks, olive parks)
+  ctx.fillStyle = '#e7dfce';
   ctx.fillRect(0, 0, 256, 256);
 
-  ctx.fillStyle = '#ddd5c2';
+  const blockTones = ['#dfb898', '#d9a480', '#e3c3a4', '#d49a76'];
   for (let gx = 0; gx < 4; gx++) {
     for (let gy = 0; gy < 4; gy++) {
-      ctx.fillRect(gx * 64 + 8, gy * 64 + 8, 48, 48);
+      ctx.fillStyle = blockTones[(gx * 3 + gy) % blockTones.length];
+      ctx.fillRect(gx * 64 + 7, gy * 64 + 7, 50, 50);
+      ctx.fillStyle = '#e8dfd0';
+      ctx.fillRect(gx * 64 + 19, gy * 64 + 19, 26, 26);
     }
   }
-  ctx.fillStyle = '#c5dfb8';
-  ctx.fillRect(72, 72, 48, 48);
+  ctx.fillStyle = '#7cb362';
+  ctx.fillRect(71, 71, 50, 50);
 
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#f5f0e4';
+  ctx.lineWidth = 6;
   for (let i = 0; i <= 4; i++) {
     ctx.beginPath();
     ctx.moveTo(i * 64, 0);
@@ -80,8 +85,8 @@ function createFallbackTileTexture() {
     ctx.lineTo(256, i * 64);
     ctx.stroke();
   }
-  ctx.strokeStyle = '#f3d49b';
-  ctx.lineWidth = 7;
+  ctx.strokeStyle = '#efe0be';
+  ctx.lineWidth = 8;
   ctx.beginPath();
   ctx.moveTo(0, 128);
   ctx.lineTo(256, 128);
@@ -95,15 +100,12 @@ function createFallbackTileTexture() {
 }
 
 const TILE_PROVIDERS = {
-  // 100% free, keyless, CORS-enabled Esri World Street Map (Esri order: z/y/x)
+  // 100% free, keyless, CORS-enabled Esri World Street Map (Game Map only)
   voyager: (z, x, y) =>
     `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
-  // 100% free, keyless, CORS-enabled Esri World Imagery aerial satellite (z/y/x)
-  satellite: (z, x, y) =>
-    `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,
 };
 
-const MAX_CACHED_TEXTURES = 40;
+const MAX_CACHED_TEXTURES = 68;
 const MAX_CONCURRENT_LOADS = 6;
 
 export class RealMapTilePlane {
@@ -114,7 +116,7 @@ export class RealMapTilePlane {
     this.scene.add(this.group);
 
     this.zoom = 16;
-    this.radiusTiles = 2; // 5x5 = 25 tiles (~2.5km x 2.5km live coverage)
+    this.radiusTiles = isTouchDevice() ? 2 : 3; // 7x7 desktop (~3.2km) / 5x5 mobile (~2.3km)
     this.style = 'voyager';
     this.proj = null;
     this.tiles = new Map(); // active visible meshes: key -> { mesh, mat, key }
@@ -124,7 +126,7 @@ export class RealMapTilePlane {
     this.inFlightKeys = new Set();
 
     this.lastCenterKey = '';
-    this.tintColor = new THREE.Color('#f4f4f4');
+    this.tintColor = new THREE.Color('#faf4e6');
 
     this.fallbackTex = createFallbackTileTexture();
     this.sharedPlaneGeo = new THREE.PlaneGeometry(1, 1);
@@ -152,15 +154,9 @@ export class RealMapTilePlane {
     this.updateAround(proj.originLat, proj.originLng);
   }
 
-  setMapStyle(style) {
-    const next = style === 'satellite' ? 'satellite' : 'voyager';
-    if (next === this.style) return;
-    this.style = next;
-    this.clearTiles();
-    this.lastCenterKey = '';
-    if (this.proj) {
-      this.updateAround(this.proj.originLat, this.proj.originLng);
-    }
+  setMapStyle() {
+    // Locked to stylized Game Map only
+    this.style = 'voyager';
   }
 
   setLightingTint(hexColor) {

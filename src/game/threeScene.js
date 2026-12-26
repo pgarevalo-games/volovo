@@ -10,29 +10,30 @@ import { t } from '../i18n.js';
 
 const LIGHTING_PRESETS = {
   day: {
-    skyTop: 0x3b82f6,
-    skyBot: 0xbae6fd,
-    fog: 0xc2e6fc,
-    hemiSky: 0xe0f2fe,
-    hemiGround: 0xb8a890,
-    hemiInt: 0.74,
-    sunCol: 0xfff8eb,
-    sunInt: 1.08,
-    sunPos: [140, 220, 120],
-    mapTint: '#f4f4f4',
+    // Sun-drenched Mediterranean illustrated look: golden sunlight, cool cerulean shadows & blue horizon haze!
+    skyTop: 0x2570cc,
+    skyBot: 0xb6ddf8,
+    fog: 0xaed5f4,
+    hemiSky: 0x9bcdf8,
+    hemiGround: 0xc8a27c,
+    hemiInt: 0.78,
+    sunCol: 0xfff1d2,
+    sunInt: 1.42,
+    sunPos: [190, 225, 130],
+    mapTint: '#faf4e6',
     nightGlow: 0.0,
   },
   sunset: {
-    skyTop: 0x312e81,
+    skyTop: 0x2d2b7a,
     skyBot: 0xfb923c,
     fog: 0xfdba74,
     hemiSky: 0xfed7aa,
     hemiGround: 0x7c4a3a,
-    hemiInt: 0.68,
+    hemiInt: 0.72,
     sunCol: 0xff8c42,
-    sunInt: 1.12,
-    sunPos: [-220, 75, 90],
-    mapTint: '#e8c4a8',
+    sunInt: 1.28,
+    sunPos: [-220, 82, 105],
+    mapTint: '#ebd0b6',
     nightGlow: 0.62,
   },
   night: {
@@ -41,14 +42,42 @@ const LIGHTING_PRESETS = {
     fog: 0x111c36,
     hemiSky: 0x475569,
     hemiGround: 0x0f172a,
-    hemiInt: 0.48,
+    hemiInt: 0.50,
     sunCol: 0x93c5fd,
-    sunInt: 0.45,
+    sunInt: 0.48,
     sunPos: [80, 180, -100],
     mapTint: '#596d94',
     nightGlow: 1.0,
   },
 };
+
+function getLandmarkPinMeta(lm) {
+  switch (lm.id) {
+    case 'mad-palacio-real': return { icon: '👑', accent: '#fbbf24' };
+    case 'mad-almudena': return { icon: '⛪', accent: '#38bdf8' };
+    case 'mad-plaza-mayor': return { icon: '🏛️', accent: '#ef4444' };
+    case 'mad-puerta-sol': return { icon: '☀️', accent: '#facc15' };
+    case 'mad-gran-via': return { icon: '🎬', accent: '#a855f7' };
+    case 'mad-puerta-alcala': return { icon: '🏛️', accent: '#38bdf8' };
+    case 'mad-prado': return { icon: '🏛️', accent: '#38bdf8' };
+    case 'mad-retiro':
+    case 'mad-casa-de-campo': return { icon: '🌲', accent: '#22c55e' };
+    case 'mad-atocha':
+    case 'mad-chamartin': return { icon: '🚆', accent: '#f97316' };
+    case 'mad-bernabeu':
+    case 'bcn-camp-nou': return { icon: '⚽', accent: '#f8fafc' };
+    case 'mad-cuatro-torres': return { icon: '🏙️', accent: '#38bdf8' };
+    case 'mad-madrid-rio': return { icon: '🌊', accent: '#22d3ee' };
+    case 'bcn-sagrada': return { icon: '⛪', accent: '#fbbf24' };
+    default: break;
+  }
+  if (lm.category === 'park') return { icon: '🌲', accent: '#22c55e' };
+  if (lm.category === 'cathedral') return { icon: '⛪', accent: '#38bdf8' };
+  if (lm.category === 'museum') return { icon: '🏛️', accent: '#38bdf8' };
+  if (lm.category === 'square') return { icon: '☀️', accent: '#facc15' };
+  if (lm.category === 'monument') return { icon: '🏰', accent: '#f59e0b' };
+  return { icon: '📍', accent: '#fb923c' };
+}
 
 export class ThreeSceneEngine {
   constructor(container, labelLayer) {
@@ -102,8 +131,8 @@ export class ThreeSceneEngine {
 
   init({ mapStyle = 'voyager', mobileLowRes = true } = {}) {
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x93c5fd);
-    this.scene.fog = new THREE.Fog(0xbce3fb, 520, 1950);
+    this.scene.background = new THREE.Color(0xaed5f4);
+    this.scene.fog = new THREE.Fog(0xaed5f4, 540, 2050);
 
     const w = this.container.clientWidth || window.innerWidth;
     const h = this.container.clientHeight || window.innerHeight;
@@ -118,9 +147,9 @@ export class ThreeSceneEngine {
     });
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 0.98;
+    this.renderer.toneMappingExposure = 1.04;
     this.applyMobileResolution(mobileLowRes);
 
     // Handle GPU WebGL context loss gracefully without crashing or kicking back to main page!
@@ -137,22 +166,24 @@ export class ThreeSceneEngine {
     this.container.innerHTML = '';
     this.container.appendChild(this.renderer.domElement);
 
-    // Lighting
-    this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0xb8a890, 0.74);
+    // Sun-drenched Mediterranean Lighting: crisp golden sun + cool cerulean ambient fill!
+    this.hemiLight = new THREE.HemisphereLight(0x9bcdf8, 0xc8a27c, 0.78);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff8eb, 1.08);
-    this.sunLight.position.set(140, 220, 120);
+    const shadowRes = isTouchDevice() ? 1024 : 2048;
+    this.sunLight = new THREE.DirectionalLight(0xfff1d2, 1.42);
+    this.sunLight.position.set(190, 225, 130);
     this.sunLight.castShadow = true;
-    this.sunLight.shadow.mapSize.set(512, 512);
+    this.sunLight.shadow.mapSize.set(shadowRes, shadowRes);
     this.sunLight.shadow.camera.near = 20;
-    this.sunLight.shadow.camera.far = 560;
-    const d = 155;
+    this.sunLight.shadow.camera.far = 720;
+    const d = 225;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
-    this.sunLight.shadow.bias = -0.0008;
+    this.sunLight.shadow.bias = -0.0005;
+    this.sunLight.shadow.normalBias = 0.045;
     this.scene.add(this.sunLight);
     this.scene.add(this.sunLight.target);
 
@@ -331,6 +362,28 @@ export class ThreeSceneEngine {
     return rec;
   }
 
+  _addLandmarkPinLabel(lm, isDisc, vec3, maxDist = 1450) {
+    if (!this.labelLayer) return null;
+    const meta = getLandmarkPinMeta(lm);
+    const div = document.createElement('div');
+    div.className = `world-tag tag-landmark ${isDisc ? 'discovered' : ''}`;
+    div.style.setProperty('--pin-accent', meta.accent);
+
+    const iconEl = document.createElement('span');
+    iconEl.className = 'pin-icon';
+    iconEl.textContent = isDisc ? '✓' : meta.icon;
+
+    const textEl = document.createElement('span');
+    textEl.className = 'pin-name';
+    textEl.textContent = lm.name;
+
+    div.append(iconEl, textEl);
+    this.labelLayer.appendChild(div);
+    const rec = { el: div, iconEl, pos: vec3.clone(), maxDist };
+    this.activeLabels.push(rec);
+    return rec;
+  }
+
   loadCityWorld(city, pois, discoveredIds = []) {
     this.proj = createLocalProjection(city.lat, city.lng);
     this.mapPlane.setCityOrigin(this.proj);
@@ -344,11 +397,12 @@ export class ThreeSceneEngine {
     for (const lm of pois.landmarks || []) {
       const p = this.proj.toXZ(lm.lat, lm.lng);
       const isDisc = discSet.has(lm.id);
-      const rec = this._addWorldLabel(
-        `${isDisc ? '✓' : '★'} ${lm.name}`,
-        `tag-landmark ${isDisc ? 'discovered' : ''}`,
-        new THREE.Vector3(p.x, 46, p.z),
-        1250
+      const pinY = lm.id === 'mad-cuatro-torres' ? 104 : lm.id === 'bcn-sagrada' ? 74 : lm.id === 'pal-cristo' ? 56 : 46;
+      const rec = this._addLandmarkPinLabel(
+        lm,
+        isDisc,
+        new THREE.Vector3(p.x, pinY, p.z),
+        1450
       );
       if (rec) this.landmarkLabelMap.set(lm.id, { rec, lm });
     }
@@ -381,7 +435,7 @@ export class ThreeSceneEngine {
     this.cityBuilder?.markLandmarkDiscovered(landmarkId);
     const item = this.landmarkLabelMap.get(landmarkId);
     if (item) {
-      item.rec.el.textContent = `✓ ${item.lm.name}`;
+      if (item.rec.iconEl) item.rec.iconEl.textContent = '✓';
       item.rec.el.classList.add('discovered');
     }
   }
