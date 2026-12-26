@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0f19" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>Volovo — 3D Spain Drone Delivery</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  </head>
+  <body>
+    <!-- Full-viewport 60 FPS Three.js Real-Map + Toy-City Canvas -->
+    <div id="gameViewport" class="game-viewport"></div>
+
+    <!-- Projected 3D World Landmark & Beacon Tags -->
+    <div id="worldLabelLayer" class="world-label-layer hidden" aria-hidden="true"></div>
+
+    <!-- Brief Air DGT Speed-Camera Flash & Turbo Speed Vignette -->
+    <div id="cameraFlash" class="camera-flash hidden"></div>
+    <div id="boostVignette" class="boost-vignette hidden" aria-hidden="true"></div>
+
+    <!-- FPV Artificial Horizon Reticle (only shown in FPV view) -->
+    <div id="fpvReticle" class="fpv-reticle hidden" aria-hidden="true">
+      <div class="fpv-horizon-wrap" id="fpvHorizonWrap">
+        <div class="fpv-line left"></div>
+        <div class="fpv-center-dot"></div>
+        <div class="fpv-line right"></div>
+      </div>
+      <div class="fpv-heading" id="fpvHeading">000° N</div>
+    </div>
+
+    <!-- Non-blocking Top Fact / Alert Pill -->
+    <div id="factPill" class="fact-pill hidden" role="status" aria-live="polite"></div>
+
+    <!-- 3-Second Dismissible Discovery Card on Delivery -->
+    <div id="discoveryCard" class="discovery-card hidden" role="dialog" aria-live="polite">
+      <button type="button" class="disc-close" id="discCloseBtn" aria-label="Dismiss">×</button>
+      <div class="disc-badge" id="discBadge">DELIVERY COMPLETE</div>
+      <h3 class="disc-landmark" id="discLandmark">Museo del Prado</h3>
+      <div class="disc-geo" id="discGeo">Madrid · Comunidad de Madrid</div>
+      <p class="disc-fact" id="discFact"></p>
+      <div class="disc-payout" id="discPayout"></div>
+      <div class="disc-timer-bar"><div class="disc-timer-fill" id="discTimerFill"></div></div>
+    </div>
+
+    <!-- Emergency Rescue Tow Overlay (at 0% battery — never soft-locks) -->
+    <div id="rescueOverlay" class="rescue-overlay hidden">
+      <div class="rescue-card">
+        <div class="rescue-icon">🚁⚡</div>
+        <h3 data-i18n="rescueTitle">Volovo Battery Rescue Tow</h3>
+        <p id="rescueMsg">Towing quadcopter to nearest cyan charging pad with 35% charge…</p>
+      </div>
+    </div>
+
+    <!-- In-Game Minimal Floating HUD -->
+    <div id="hudLayer" class="hud-layer hidden">
+      <!-- Top Row -->
+      <div class="hud-top">
+        <!-- Top-Left: City / Geography / Weather / Explorer -->
+        <div class="hud-group hud-left">
+          <div class="hud-pill city-pill">
+            <span class="city-pill-main" id="hudCityName">Madrid</span>
+            <span class="city-pill-sub" id="hudCitySub">Madrid · Comunidad de Madrid</span>
+          </div>
+          <div class="hud-subrow">
+            <button type="button" class="hud-chip" id="hudExplorerBtn" title="City Explorer Checklist">
+              ★ <span id="hudDiscCount">0/14</span> <span data-i18n="hudLandmarks">Landmarks</span>
+            </button>
+            <div class="hud-chip weather-chip" id="hudWeatherChip" title="Live Open-Meteo Weather">
+              <span id="hudWeatherIcon">☀️</span>
+              <span id="hudWindText">9 km/h</span>
+              <span id="hudWindArrow" class="wind-arrow">↑</span>
+            </div>
+            <button type="button" class="hud-chip map-style-chip" id="hudMapStyleBtn" title="Switch Ground Map Style">
+              🗺️ <span id="hudMapStyleLabel">Game Map</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Top-Center: Active Delivery Order OR Free Flight Teleport -->
+        <div class="hud-group hud-center">
+          <div class="order-card" id="hudOrderCard">
+            <div class="order-top">
+              <span class="order-phase" id="hudOrderPhase">PICKUP</span>
+              <span class="order-vip hidden" id="hudOrderVip">VIP</span>
+              <span class="order-dist" id="hudOrderDist">420 m</span>
+              <span class="order-timer" id="hudOrderTimer">01:45</span>
+            </div>
+            <div class="order-title" id="hudOrderTitle">Loading order…</div>
+            <div class="order-sub" id="hudOrderSub"></div>
+            <div class="vip-meter hidden" id="hudVipMeter">
+              <span id="hudVipMeterLabel">🍦 Cold</span>
+              <div class="mini-bar"><div class="mini-bar-fill" id="hudVipMeterFill"></div></div>
+            </div>
+          </div>
+
+          <div class="freeflight-card hidden" id="hudFreeFlightCard">
+            <span class="ff-badge" data-i18n="freeFlightBadge">FREE FLIGHT</span>
+            <select id="teleportSelect" class="ff-select" aria-label="Teleport to Landmark"></select>
+            <button type="button" class="hud-btn small primary" id="teleportGoBtn" data-i18n="teleportBtn">Teleport</button>
+          </div>
+        </div>
+
+        <!-- Top-Right: Earnings, Difficulty, ES/EN Toggle, Camera, Postcard, Mute, Garage, Pause -->
+        <div class="hud-group hud-right">
+          <div class="hud-right-top">
+            <div class="hud-pill wallet-pill">
+              <span class="wallet-val" id="hudEarnings">€0</span>
+              <span class="diff-pill" id="hudDiffBadge">EASY</span>
+            </div>
+            <button type="button" id="hudLangBtn" class="lang-btn" aria-label="Switch interface language">
+              <span class="lang-pill" data-lang="es">ES</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-pill is-selected" data-lang="en">EN</span>
+            </button>
+          </div>
+          <div class="hud-actions">
+            <button type="button" class="hud-btn" id="hudCameraBtn" title="Switch Camera (C)">🎥 <span id="hudCameraLabel">Far</span></button>
+            <button type="button" class="hud-btn" id="hudPhotoBtn" title="Snap Postcard Photo (P)">📷</button>
+            <button type="button" class="hud-btn" id="hudMuteBtn" title="Mute / Unmute Audio (M)">🔊</button>
+            <button type="button" class="hud-btn" id="hudGarageBtn" title="Open Garage Shop">🔧</button>
+            <button type="button" class="hud-btn" id="hudAlbumBtn" title="Postcard Album & Stamps">🛂</button>
+            <button type="button" class="hud-btn" id="hudPauseBtn" title="Pause / Map / Settings (Esc)">☰</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Explorer Checklist Popover Drawer -->
+      <div id="explorerDrawer" class="explorer-drawer hidden">
+        <div class="drawer-head">
+          <strong id="explorerTitle">Madrid Landmarks</strong>
+          <button type="button" class="icon-close" id="explorerCloseBtn">×</button>
+        </div>
+        <div class="explorer-list" id="explorerList"></div>
+      </div>
+
+      <!-- Active Flight Warning Banners -->
+      <div id="flightWarnings" class="flight-warnings"></div>
+
+      <!-- Bottom-Left: Telemetry Bars (Battery, Cargo, Altitude, Speed) -->
+      <div class="hud-bottom-left">
+        <div class="telemetry-card">
+          <div class="bar-row">
+            <span class="bar-lbl" data-i18n="lblBatt">⚡ BATT</span>
+            <div class="bar-track"><div class="bar-fill batt" id="hudBattFill"></div></div>
+            <span class="bar-num" id="hudBattNum">100%</span>
+          </div>
+          <div class="bar-row" id="hudCargoRow">
+            <span class="bar-lbl" data-i18n="lblCargo">📦 CARGO</span>
+            <div class="bar-track"><div class="bar-fill cargo" id="hudCargoFill"></div></div>
+            <span class="bar-num" id="hudCargoNum">100%</span>
+          </div>
+          <div class="telem-nums">
+            <span><span data-i18n="lblAlt">ALT</span> <strong id="hudAltNum">30</strong><small>/120m</small></span>
+            <span><span data-i18n="lblSpd">SPD</span> <strong id="hudSpdNum">0</strong><small>km/h</small></span>
+            <span class="gp-tag hidden" id="hudGamepadTag">🎮</span>
+          </div>
+        </div>
+        <div class="keys-hint" id="hudKeysHint" data-i18n="keysHint">
+          WASD Fly · F / 2×W Turbo · Q/E Turn · Space/Shift Alt · C Cam · P Photo
+        </div>
+      </div>
+
+      <!-- Bottom-Right: Corner 2D Minimap Radar -->
+      <div class="hud-minimap-wrap" id="hudMinimapWrap">
+        <canvas id="minimapCanvas"></canvas>
+      </div>
+
+      <!-- Dual Translucent Virtual Touch Thumbsticks (Mode 2 RC Layout) -->
+      <div id="touchControls" class="touch-controls hidden">
+        <div class="stick-zone left" id="leftStick" aria-label="Throttle and Yaw">
+          <div class="stick-ring">
+            <span class="stick-lbl top" data-i18n="stickUp">UP</span>
+            <span class="stick-lbl bot" data-i18n="stickDn">DN</span>
+            <span class="stick-lbl lft">↺</span>
+            <span class="stick-lbl rgt">↻</span>
+            <div class="stick-knob"></div>
+          </div>
+        </div>
+        <button type="button" class="touch-boost-btn" id="touchBoostBtn" aria-label="Turbo Boost" data-i18n="touchBoost">
+          🚀 BOOST
+        </button>
+        <div class="stick-zone right" id="rightStick" aria-label="Pitch and Roll">
+          <div class="stick-ring">
+            <span class="stick-lbl top" data-i18n="stickFwd">FWD</span>
+            <span class="stick-lbl bot" data-i18n="stickRev">REV</span>
+            <span class="stick-lbl lft">◄</span>
+            <span class="stick-lbl rgt">►</span>
+            <div class="stick-knob"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portrait Orientation Hint (Mobile / Tablet, dismissible) -->
+    <div id="landscapeHint" class="landscape-hint hidden">
+      <span data-i18n-html="landscapeHint">📱 Rotate to <strong>Landscape</strong> for best dual-stick flight control!</span>
+      <button type="button" id="dismissLandscapeBtn">✕</button>
+    </div>
+
+    <!-- START SCREEN OVERLAY (Interactive SVG Map of Spain — Zero API Key Needed!) -->
+    <div id="startScreen" class="start-screen">
+      <div class="start-shell">
+        <header class="start-header">
+          <div class="brand">
+            <span class="brand-logo">V</span>
+            <div>
+              <h1>VOLOVO</h1>
+              <p data-i18n="brandSubtitle">Stylized 3D Toy-City Drone Delivery over Real Maps of Spain</p>
+            </div>
+          </div>
+          <div class="start-top-actions">
+            <div class="start-stat-pill">💶 <strong id="startWallet">€0</strong></div>
+            <div class="start-stat-pill">🗺️ <strong id="startProgress">1/52</strong> <span data-i18n="startUnlocked">Unlocked</span></div>
+            <button type="button" class="btn ghost" id="startGarageBtn" data-i18n="btnGarage">🔧 Garage</button>
+            <button type="button" class="btn ghost" id="startAlbumBtn" data-i18n="btnPassportAlbum">🛂 Passport & Album</button>
+            <button type="button" class="btn ghost" id="startSettingsBtn" data-i18n="btnSettings">⚙️ Settings</button>
+            <button type="button" id="startLangBtn" class="lang-btn" aria-label="Switch interface language">
+              <span class="lang-pill" data-lang="es">ES</span>
+              <span class="lang-sep">/</span>
+              <span class="lang-pill is-selected" data-lang="en">EN</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="start-main">
+          <!-- Interactive SVG Map of Spain -->
+          <section class="map-panel">
+            <div class="map-toolbar">
+              <div class="map-legend">
+                <span class="leg-item"><i class="dot locked"></i> <span data-i18n="legendLocked">Locked</span></span>
+                <span class="leg-item"><i class="dot unlocked"></i> <span data-i18n="legendUnlocked">Unlocked</span></span>
+                <span class="leg-item"><i class="dot mastered"></i> <span data-i18n="legendMastered">Mastered ★</span></span>
+              </div>
+              <div class="map-tip" data-i18n="mapTip">Tap any locked province to take a quick geography challenge!</div>
+            </div>
+            <div class="spain-svg-host" id="spainSvgHost"></div>
+            <div id="mapTooltip" class="map-tooltip hidden"></div>
+          </section>
+
+          <!-- Right Sidebar: Selected City Flight Card + Regional Passports -->
+          <aside class="start-sidebar">
+            <div class="city-launch-card">
+              <div class="launch-top">
+                <div>
+                  <div class="launch-region" id="selCityRegion">Comunidad de Madrid</div>
+                  <h2 class="launch-city" id="selCityName">Madrid</h2>
+                  <div class="launch-prov" id="selCityProv">Province of Madrid</div>
+                </div>
+                <span class="stamp-pill" id="selCityStamp">○ No Stamp</span>
+              </div>
+
+              <div class="launch-metrics">
+                <div><span data-i18n="labelLandmarks">Landmarks</span><strong id="selCityLandmarks">0 / 14</strong></div>
+                <div><span data-i18n="labelBestGhost">Best Ghost</span><strong id="selCityGhost">—</strong></div>
+              </div>
+
+              <div class="selector-group">
+                <label data-i18n="labelMode">Mode</label>
+                <div class="seg-control" id="modeSelector">
+                  <button type="button" data-val="delivery" class="active" data-i18n="modeDelivery">📦 Delivery Shift</button>
+                  <button type="button" data-val="free" data-i18n="modeFree">🕊️ Free Flight</button>
+                </div>
+              </div>
+
+              <div class="selector-group">
+                <label data-i18n="labelDiff">Difficulty & Quiz Level</label>
+                <div class="seg-control" id="diffSelector">
+                  <button type="button" data-val="easy" class="active" data-i18n="diffEasy">Easy</button>
+                  <button type="button" data-val="medium" data-i18n="diffMedium">Medium</button>
+                  <button type="button" data-val="hard" data-i18n="diffHard">Hard</button>
+                </div>
+              </div>
+
+              <div class="selector-group">
+                <label data-i18n="labelMapLight">Ground Map & Lighting</label>
+                <div class="dual-seg-row">
+                  <div class="seg-control" id="mapStyleSelector">
+                    <button type="button" data-val="voyager" class="active" data-i18n="mapShort">🗺️ Map</button>
+                    <button type="button" data-val="satellite" data-i18n="satShort">🛰️ Sat</button>
+                  </div>
+                  <div class="seg-control four" id="timeSelector">
+                    <button type="button" data-val="live" class="active" data-i18n="timeLive">Live</button>
+                    <button type="button" data-val="day" data-i18n="timeDay">Day</button>
+                    <button type="button" data-val="sunset" data-i18n="timeDusk">Dusk</button>
+                    <button type="button" data-val="night" data-i18n="timeNight">Night</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" class="btn primary launch-cta" id="flyNowBtn">
+                🚁 Launch Flight in Madrid
+              </button>
+              <div class="launch-status" id="launchStatus"></div>
+            </div>
+
+            <div class="regions-panel">
+              <div class="regions-head">
+                <h4 data-i18n="regionsHeading">Regional Passports (19)</h4>
+                <small data-i18n="regionsHint">Master all provinces → € Bonus</small>
+              </div>
+              <div class="regions-list" id="regionsList"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGE-ADAPTIVE GEOGRAPHY UNLOCK QUIZ MODAL -->
+    <div id="quizModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="quiz-diff-badge diff-easy">EASY</span>
+            <h3 class="quiz-title">Unlock Province</h3>
+          </div>
+          <button type="button" class="icon-close" id="quizCloseBtn">×</button>
+        </div>
+        <div class="quiz-body"></div>
+      </div>
+    </div>
+
+    <!-- GARAGE / UPGRADE SHOP MODAL -->
+    <div id="garageModal" class="modal-backdrop hidden">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <div>
+            <h3 data-i18n="garageTitle">🔧 Volovo Drone Garage</h3>
+            <p class="modal-sub" data-i18n="garageSub">Upgrade battery, charging, gimbal, motors & wind stability</p>
+          </div>
+          <div class="head-right">
+            <span class="garage-wallet">€0</span>
+            <button type="button" class="icon-close" id="garageCloseBtn">×</button>
+          </div>
+        </div>
+        <div class="garage-body"></div>
+      </div>
+    </div>
+
+    <!-- POSTCARD ALBUM & PASSPORT MODAL -->
+    <div id="albumModal" class="modal-backdrop hidden">
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <div>
+            <h3 data-i18n="albumTitle">🛂 Travel Passport & Postcard Album</h3>
+            <p class="modal-sub" data-i18n="albumSub">Collect landmark photos, City Stamps, and Autonomous Community badges</p>
+          </div>
+          <button type="button" class="icon-close" id="albumCloseBtn">×</button>
+        </div>
+        <div class="album-body"></div>
+      </div>
+    </div>
+
+    <!-- PAUSE & SETTINGS MODAL -->
+    <div id="settingsModal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="settingsModalTitle">⚙️ Flight Settings</h3>
+          <button type="button" class="icon-close" id="settingsCloseBtn">×</button>
+        </div>
+        <div class="settings-body">
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setMapTitle">Real-World Ground Map</strong>
+              <small data-i18n="setMapDesc">Stylized street map (with Spanish road names) or aerial satellite</small>
+            </div>
+            <select id="setMapStyle" class="ctrl-select">
+              <option value="voyager" data-i18n="setMapOptStreet">🗺️ Game Map (Real Streets)</option>
+              <option value="satellite" data-i18n="setMapOptSat">🛰️ Real Satellite (Esri)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setTimeTitle">Time of Day</strong>
+              <small data-i18n="setTimeDesc">Adjust Spain sun, window lights & drone LEDs</small>
+            </div>
+            <select id="setTimeOfDay" class="ctrl-select">
+              <option value="live" data-i18n="setTimeLive">Live (Open-Meteo)</option>
+              <option value="day" data-i18n="setTimeDay">Sunny Day</option>
+              <option value="sunset" data-i18n="setTimeSunset">Golden Sunset</option>
+              <option value="night" data-i18n="setTimeNight">Night Lights</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setWindTitle">Real-World Wind Drift</strong>
+              <small data-i18n="setWindDesc">Apply Open-Meteo live wind to drone</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setLiveWind" /><span></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setInfBattTitle">Free Flight Infinite Battery</strong>
+              <small data-i18n="setInfBattDesc">Disable battery drain in Free Flight mode</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setInfBattery" /><span></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setGhostTitle">Ghost PB Replay</strong>
+              <small data-i18n="setGhostDesc">Race translucent replay of fastest city delivery</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setShowGhost" /><span></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setCtrlTitle">Controls Layout</strong>
+              <small data-i18n="setCtrlDesc">Auto-detects touch & Mode 2 gamepads</small>
+            </div>
+            <select id="setControlMode" class="ctrl-select">
+              <option value="auto" data-i18n="setCtrlAuto">Auto</option>
+              <option value="touch" data-i18n="setCtrlTouch">Touch Thumbsticks</option>
+              <option value="keys" data-i18n="setCtrlKeys">Keyboard Only</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong data-i18n="setEcoTitle">Mobile Eco Resolution</strong>
+              <small data-i18n="setEcoDesc">1.0× pixel scale on touch devices for locked 60 FPS</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setMobileLowRes" /><span></span></label>
+          </div>
+
+          <div class="setting-row teacher-row">
+            <div>
+              <strong data-i18n="setUnlockAllTitle">Unlock All (Free Mode)</strong>
+              <small data-i18n="setUnlockAllDesc">Teacher / Sandbox override — fly to any of the 52 capitals</small>
+            </div>
+            <label class="switch"><input type="checkbox" id="setUnlockAll" /><span></span></label>
+          </div>
+
+          <div class="settings-footer" id="inFlightPauseActions">
+            <button type="button" class="btn primary" id="resumeFlightBtn" data-i18n="btnResumeFlight">▶ Resume Flight</button>
+            <button type="button" class="btn ghost" id="returnToMapBtn" data-i18n="btnReturnMap">🗺️ Spain Map / Switch City</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

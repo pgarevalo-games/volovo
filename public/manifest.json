@@ -1,0 +1,18 @@
+{
+  "name": "Volovo — Spain 3D Drone Delivery",
+  "short_name": "Volovo",
+  "description": "Educational 3D quadcopter delivery game across Spain's 50 provinces plus Ceuta & Melilla.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

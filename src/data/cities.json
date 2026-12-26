@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "madrid",
+    "name": "Madrid",
+    "province": "Madrid",
+    "region": "Comunidad de Madrid",
+    "regionId": "madrid",
+    "lat": 40.4168,
+    "lng": -3.7038,
+    "radiusKm": 6.5,
+    "capitalDiffers": false,
+    "altNames": ["Comunidad de Madrid"],
+    "hint": "Spain's vibrant capital at the geographic heart of the Iberian Peninsula, home to the Prado Museum.",
+    "localFoods": ["Bocadillo de Calamares", "Churros con Chocolate", "Cocido Madrileño", "Patatas Bravas"],
+    "signatureLandmark": {
+      "name": "Museo del Prado",
+      "lat": 40.4138,
+      "lng": -3.6921,
+      "fact": "One of the world's greatest art museums, home to Velázquez's Las Meninas and Goya's masterpieces."
+    }
+  },
+  {
+    "id": "palencia",
+    "name": "Palencia",
+    "province": "Palencia",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 42.0096,
+    "lng": -4.5241,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Watched over by the giant Cristo del Otero statue and home to the Gothic 'Bella Desconocida' Cathedral.",
+    "localFoods": ["Lechazo Asado", "Menestra Palentina", "Patatas a la Importancia", "Sopa Castellana"],
+    "signatureLandmark": {
+      "name": "Cristo del Otero",
+      "lat": 42.0273,
+      "lng": -4.5290,
+      "fact": "At over 20 meters tall, this Art Deco sculpture on a hill is one of the tallest statues of Christ in the world."
+    }
+  },
+  {
+    "id": "barcelona",
+    "name": "Barcelona",
+    "province": "Barcelona",
+    "region": "Cataluña",
+    "regionId": "cataluna",
+    "lat": 41.3874,
+    "lng": 2.1686,
+    "radiusKm": 5.5,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Mediterranean metropolis famous for Antoni Gaudí's Sagrada Familia, Park Güell, and La Rambla.",
+    "localFoods": ["Pa amb Tomàquet", "Crema Catalana", "Bombas de la Barceloneta", "Fideuà"],
+    "signatureLandmark": {
+      "name": "Sagrada Familia",
+      "lat": 41.4036,
+      "lng": 2.1744,
+      "fact": "Antoni Gaudí's soaring basilica has been under construction since 1882 and blends Gothic and nature-inspired design."
+    }
+  },
+  {
+    "id": "a-coruna",
+    "name": "A Coruña",
+    "province": "A Coruña",
+    "region": "Galicia",
+    "regionId": "galicia",
+    "lat": 43.3623,
+    "lng": -8.4115,
+    "radiusKm": 3.5,
+    "capitalDiffers": false,
+    "altNames": ["La Coruña", "La Coruna", "A Coruna", "Coruña"],
+    "hint": "Atlantic port in northwestern Galicia famous for the ancient Roman Tower of Hercules lighthouse.",
+    "localFoods": ["Pulpo á Feira", "Empanada Gallega", "Tarta de Santiago", "Pimientos de Padrón"],
+    "signatureLandmark": {
+      "name": "Torre de Hércules",
+      "lat": 43.3859,
+      "lng": -8.4065,
+      "fact": "Built by the Romans in the 1st century, the Tower of Hercules is the oldest working lighthouse on Earth."
+    }
+  },
+  {
+    "id": "alava",
+    "name": "Vitoria-Gasteiz",
+    "province": "Álava",
+    "region": "País Vasco",
+    "regionId": "pais-vasco",
+    "lat": 42.8467,
+    "lng": -2.6716,
+    "radiusKm": 3.0,
+    "capitalDiffers": true,
+    "altNames": ["Araba", "Alava", "Araba/Álava", "Vitoria", "Gasteiz"],
+    "hint": "Southernmost Basque province whose green capital is Vitoria-Gasteiz, ringed by nature parks.",
+    "localFoods": ["Pintxos de Patata", "Perretxikos", "Goxua", "Alubias de Álava"],
+    "signatureLandmark": {
+      "name": "Catedral de Santa María",
+      "lat": 42.8507,
+      "lng": -2.6725,
+      "fact": "This medieval Gothic cathedral inspired author Ken Follett's novel 'World Without End'."
+    }
+  },
+  {
+    "id": "albacete",
+    "name": "Albacete",
+    "province": "Albacete",
+    "region": "Castilla-La Mancha",
+    "regionId": "castilla-la-mancha",
+    "lat": 38.9943,
+    "lng": -1.8585,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Southeastern plains of Castilla-La Mancha, historically famous for traditional Spanish cutlery and Miguelitos pastries.",
+    "localFoods": ["Miguelitos de La Roda", "Gazpachos Manchegos", "Atascaburras", "Pisto Manchego"],
+    "signatureLandmark": {
+      "name": "Pasaje de Lodares",
+      "lat": 38.9937,
+      "lng": -1.8559,
+      "fact": "A stunning 1925 glass-roofed Modernist shopping gallery modeled after Milan's grand arcades."
+    }
+  },
+  {
+    "id": "alicante",
+    "name": "Alicante",
+    "province": "Alicante",
+    "region": "Comunitat Valenciana",
+    "regionId": "comunitat-valenciana",
+    "lat": 38.3452,
+    "lng": -0.4810,
+    "radiusKm": 3.5,
+    "capitalDiffers": false,
+    "altNames": ["Alacant", "Alacant/Alicante"],
+    "hint": "Sunny Costa Blanca port crowned by Santa Bárbara Castle overlooking the Mediterranean Sea.",
+    "localFoods": ["Arroz a Banda", "Turrón de Jijona", "Coca Amb Tonyina", "Horchata Fresca"],
+    "signatureLandmark": {
+      "name": "Castillo de Santa Bárbara",
+      "lat": 38.3490,
+      "lng": -0.4781,
+      "fact": "Perched 166 meters atop Mount Benacantil, this 9th-century fortress is one of Spain's largest medieval castles."
+    }
+  },
+  {
+    "id": "almeria",
+    "name": "Almería",
+    "province": "Almería",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 36.8340,
+    "lng": -2.4637,
+    "radiusKm": 3.2,
+    "capitalDiffers": false,
+    "altNames": ["Almeria"],
+    "hint": "Europe's sunniest corner in eastern Andalucía, home to the Tabernas Desert and a grand Moorish Alcazaba.",
+    "localFoods": ["Migas de Almería", "Pescaíto Frito", "Trigo Almeriense", "Papaviejos"],
+    "signatureLandmark": {
+      "name": "Alcazaba de Almería",
+      "lat": 36.8407,
+      "lng": -2.4718,
+      "fact": "Founded in 955 AD, this monumental walled fortress has three defensive rings looking over the sea."
+    }
+  },
+  {
+    "id": "asturias",
+    "name": "Oviedo",
+    "province": "Asturias",
+    "region": "Principado de Asturias",
+    "regionId": "asturias",
+    "lat": 43.3619,
+    "lng": -5.8494,
+    "radiusKm": 3.2,
+    "capitalDiffers": true,
+    "altNames": ["Principado de Asturias"],
+    "hint": "Lush green Cantabrian principality of the Picos de Europa mountains, whose capital is Oviedo.",
+    "localFoods": ["Fabada Asturiana", "Cachopo", "Arroz con Leche", "Bollos Preñaos"],
+    "signatureLandmark": {
+      "name": "Santa María del Naranco",
+      "lat": 43.3790,
+      "lng": -5.8659,
+      "fact": "Built in 848 AD as a royal hill palace, it is a UNESCO World Heritage jewel of Pre-Romanesque architecture."
+    }
+  },
+  {
+    "id": "avila",
+    "name": "Ávila",
+    "province": "Ávila",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 40.6567,
+    "lng": -4.6812,
+    "radiusKm": 2.4,
+    "capitalDiffers": false,
+    "altNames": ["Avila"],
+    "hint": "Spain's highest provincial capital (1,132m), completely encircled by 11th-century medieval stone walls.",
+    "localFoods": ["Yemas de Santa Teresa", "Chuletón de Ávila", "Patatas Revolconas", "Judías de El Barco"],
+    "signatureLandmark": {
+      "name": "Murallas de Ávila",
+      "lat": 40.6572,
+      "lng": -4.7003,
+      "fact": "These 2.5-kilometer medieval walls boast 87 semicircular towers and 9 gates, intact since the 11th century."
+    }
+  },
+  {
+    "id": "badajoz",
+    "name": "Badajoz",
+    "province": "Badajoz",
+    "region": "Extremadura",
+    "regionId": "extremadura",
+    "lat": 38.8794,
+    "lng": -6.9707,
+    "radiusKm": 3.2,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Spain's largest province by area, bordering Portugal along the Guadiana River in southern Extremadura.",
+    "localFoods": ["Jamón Ibérico de Dehesa", "Migas Extremeñas", "Técula Mécula", "Gazpacho Extremeño"],
+    "signatureLandmark": {
+      "name": "Alcazaba de Badajoz",
+      "lat": 38.8825,
+      "lng": -6.9682,
+      "fact": "The largest Almohad citadel in Europe, guarding the river crossing near the Portuguese border."
+    }
+  },
+  {
+    "id": "baleares",
+    "name": "Palma",
+    "province": "Islas Baleares",
+    "region": "Illes Balears",
+    "regionId": "baleares",
+    "lat": 39.5696,
+    "lng": 2.6502,
+    "radiusKm": 3.8,
+    "capitalDiffers": true,
+    "altNames": ["Illes Balears", "Baleares", "Palma de Mallorca"],
+    "hint": "Mediterranean archipelago of Mallorca, Menorca, Ibiza, and Formentera; its capital is Palma.",
+    "localFoods": ["Ensaimadas", "Sobrasada Mallorquina", "Tumbet", "Coca de Trampó"],
+    "signatureLandmark": {
+      "name": "Catedral de Palma (La Seu)",
+      "lat": 39.5675,
+      "lng": 2.6483,
+      "fact": "Rising right beside the sea, its giant rose window is called the 'Gothic Eye' and features 1,236 glass pieces."
+    }
+  },
+  {
+    "id": "burgos",
+    "name": "Burgos",
+    "province": "Burgos",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 42.3439,
+    "lng": -3.6969,
+    "radiusKm": 3.0,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Historic stop on the Camino de Santiago, home to a UNESCO Gothic Cathedral and nearby Atapuerca fossils.",
+    "localFoods": ["Morcilla de Burgos", "Queso Fresco de Burgos", "Lechazo Asado", "Olla Podrida"],
+    "signatureLandmark": {
+      "name": "Catedral de Burgos",
+      "lat": 42.3408,
+      "lng": -3.7045,
+      "fact": "This dazzling white-limestone cathedral is the resting place of medieval Spanish hero El Cid."
+    }
+  },
+  {
+    "id": "caceres",
+    "name": "Cáceres",
+    "province": "Cáceres",
+    "region": "Extremadura",
+    "regionId": "extremadura",
+    "lat": 39.4753,
+    "lng": -6.3724,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": ["Caceres"],
+    "hint": "Northern Extremadura province whose UNESCO stone Old Town looks straight out of a medieval fantasy movie.",
+    "localFoods": ["Torta del Casar", "Migas con Torrezno", "Zorongollo", "Perrunillas"],
+    "signatureLandmark": {
+      "name": "Plaza Mayor de Cáceres",
+      "lat": 39.4744,
+      "lng": -6.3712,
+      "fact": "Framed by the Roman-built Bujaco Tower, it is the gateway to one of Europe's best-preserved medieval towns."
+    }
+  },
+  {
+    "id": "cadiz",
+    "name": "Cádiz",
+    "province": "Cádiz",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 36.5271,
+    "lng": -6.2886,
+    "radiusKm": 3.2,
+    "capitalDiffers": false,
+    "altNames": ["Cadiz"],
+    "hint": "Western Europe's oldest continuously inhabited city, jutting into the Atlantic near the Strait of Gibraltar.",
+    "localFoods": ["Tortillitas de Camarones", "Pescaíto Frito", "Atún de Almadraba", "Churros Gaditanos"],
+    "signatureLandmark": {
+      "name": "Catedral de Cádiz",
+      "lat": 36.5290,
+      "lng": -6.2952,
+      "fact": "Its golden-tiled dome glows over the Atlantic Ocean and took over 116 years to finish."
+    }
+  },
+  {
+    "id": "cantabria",
+    "name": "Santander",
+    "province": "Cantabria",
+    "region": "Cantabria",
+    "regionId": "cantabria",
+    "lat": 43.4623,
+    "lng": -3.8099,
+    "radiusKm": 3.2,
+    "capitalDiffers": true,
+    "altNames": [],
+    "hint": "Green northern coastal community famous for the prehistoric Altamira caves; its bay capital is Santander.",
+    "localFoods": ["Sobaos Pasiegos", "Quesada Pasiega", "Rabas de Calamar", "Cocido Montañés"],
+    "signatureLandmark": {
+      "name": "Palacio de la Magdalena",
+      "lat": 43.4692,
+      "lng": -3.7662,
+      "fact": "Set on a scenic peninsula in Santander Bay, this storybook royal palace was built in 1912."
+    }
+  },
+  {
+    "id": "castellon",
+    "name": "Castellón de la Plana",
+    "province": "Castellón",
+    "region": "Comunitat Valenciana",
+    "regionId": "comunitat-valenciana",
+    "lat": 39.9864,
+    "lng": -0.0513,
+    "radiusKm": 3.0,
+    "capitalDiffers": true,
+    "altNames": ["Castello", "Castelló", "Castellon", "Castelló/Castellón", "Castello de la Plana"],
+    "hint": "Northernmost province of Comunitat Valenciana, famous for fragrant orange groves and El Fadrí bell tower.",
+    "localFoods": ["Arroz al Horno", "Fideuà del Grao", "Paella de Marisco", "Naranjas Valencianas"],
+    "signatureLandmark": {
+      "name": "El Fadrí",
+      "lat": 39.9859,
+      "lng": -0.0376,
+      "fact": "A freestanding 58-meter octagonal bell tower whose nickname means 'The Bachelor' because it stands alone."
+    }
+  },
+  {
+    "id": "ceuta",
+    "name": "Ceuta",
+    "province": "Ceuta",
+    "region": "Ceuta",
+    "regionId": "ceuta",
+    "lat": 35.8894,
+    "lng": -5.3213,
+    "radiusKm": 2.2,
+    "capitalDiffers": false,
+    "altNames": ["Ciudad Autónoma de Ceuta"],
+    "hint": "Spanish autonomous city on the North African coast guarding the Strait of Gibraltar.",
+    "localFoods": ["Corazones de Pollo Morunos", "Bonito de Almadraba", "Pastela Ceutí", "Té con Hierbabuena"],
+    "signatureLandmark": {
+      "name": "Murallas Reales de Ceuta",
+      "lat": 35.8886,
+      "lng": -5.3175,
+      "fact": "Monumental 16th-century Renaissance fortifications crossed by the only navigable sea moat in Europe."
+    }
+  },
+  {
+    "id": "ciudad-real",
+    "name": "Ciudad Real",
+    "province": "Ciudad Real",
+    "region": "Castilla-La Mancha",
+    "regionId": "castilla-la-mancha",
+    "lat": 38.9848,
+    "lng": -3.9274,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Land of Don Quixote's windmills, Tablas de Daimiel wetlands, and saffron in Castilla-La Mancha.",
+    "localFoods": ["Pisto Manchego", "Duelos y Quebrantos", "Queso Manchego", "Berenjenas de Almagro"],
+    "signatureLandmark": {
+      "name": "Puerta de Toledo",
+      "lat": 38.9922,
+      "lng": -3.9261,
+      "fact": "A 14th-century medieval gate built under King Alfonso XI, the sole survivor of the ancient city walls."
+    }
+  },
+  {
+    "id": "cordoba",
+    "name": "Córdoba",
+    "province": "Córdoba",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 37.8882,
+    "lng": -4.7794,
+    "radiusKm": 3.2,
+    "capitalDiffers": false,
+    "altNames": ["Cordoba"],
+    "hint": "Andalusian gem on the Guadalquivir River famous for its flower patios and red-and-white Mezquita arches.",
+    "localFoods": ["Salmorejo Cordobés", "Flamenquín", "Berenjenas con Miel", "Pastel Cordobés"],
+    "signatureLandmark": {
+      "name": "Mezquita-Catedral de Córdoba",
+      "lat": 37.8789,
+      "lng": -4.7794,
+      "fact": "Its forest of 856 striped jasper, onyx, and marble arches dates back more than 1,200 years."
+    }
+  },
+  {
+    "id": "cuenca",
+    "name": "Cuenca",
+    "province": "Cuenca",
+    "region": "Castilla-La Mancha",
+    "regionId": "castilla-la-mancha",
+    "lat": 40.0704,
+    "lng": -2.1374,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Dramatic cliffside UNESCO city in Castilla-La Mancha famous for its gravity-defying Hanging Houses.",
+    "localFoods": ["Morteruelo", "Ajoarriero Conquense", "Zarajos", "Alajú con Miel"],
+    "signatureLandmark": {
+      "name": "Casas Colgadas de Cuenca",
+      "lat": 40.0777,
+      "lng": -2.1286,
+      "fact": "These 15th-century wooden balconies cling right to the edge of the Huécar River gorge."
+    }
+  },
+  {
+    "id": "gipuzkoa",
+    "name": "San Sebastián",
+    "province": "Gipuzkoa",
+    "region": "País Vasco",
+    "regionId": "pais-vasco",
+    "lat": 43.3183,
+    "lng": -1.9812,
+    "radiusKm": 3.2,
+    "capitalDiffers": true,
+    "altNames": ["Guipúzcoa", "Guipuzcoa", "Donostia", "San Sebastian", "Donostia-San Sebastián"],
+    "hint": "Spain's smallest province by area on the Bay of Biscay, famous for La Concha beach in San Sebastián.",
+    "localFoods": ["Pintxos Donostiarras", "Tarta de Queso Vasca", "Txangurro", "Gildas"],
+    "signatureLandmark": {
+      "name": "Bahía de La Concha",
+      "lat": 43.3170,
+      "lng": -1.9896,
+      "fact": "Shaped like a giant seashell, this curving bay is crowned by tiny Santa Clara Island in the middle."
+    }
+  },
+  {
+    "id": "girona",
+    "name": "Girona",
+    "province": "Girona",
+    "region": "Cataluña",
+    "regionId": "cataluna",
+    "lat": 41.9794,
+    "lng": 2.8214,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": ["Gerona"],
+    "hint": "Northeastern Catalan province of the Costa Brava, Salvador Dalí, and colorful houses along the Onyar River.",
+    "localFoods": ["Xuixo de Girona", "Arroz de Pals", "Butifarra Dolça", "Escudella"],
+    "signatureLandmark": {
+      "name": "Casas del Oñar y Catedral",
+      "lat": 41.9873,
+      "lng": 2.8256,
+      "fact": "Girona's cathedral has the widest Gothic nave in the world—almost 23 meters across without columns!"
+    }
+  },
+  {
+    "id": "granada",
+    "name": "Granada",
+    "province": "Granada",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 37.1773,
+    "lng": -3.5986,
+    "radiusKm": 3.4,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Set beneath the snowy peaks of Sierra Nevada, home to the breathtaking Alhambra Palace.",
+    "localFoods": ["Piononos de Santa Fe", "Tortilla del Sacromonte", "Remojón Granadino", "Tapas de Granada"],
+    "signatureLandmark": {
+      "name": "La Alhambra",
+      "lat": 37.1761,
+      "lng": -3.5881,
+      "fact": "This Nasrid red fortress-palace is decorated with intricate geometric tilework and tranquil courtyard fountains."
+    }
+  },
+  {
+    "id": "guadalajara",
+    "name": "Guadalajara",
+    "province": "Guadalajara",
+    "region": "Castilla-La Mancha",
+    "regionId": "castilla-la-mancha",
+    "lat": 40.6337,
+    "lng": -3.1674,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Northeast of Madrid in Castilla-La Mancha, known for lavender fields, Alcarria honey, and the Infantado Palace.",
+    "localFoods": ["Miel de la Alcarria", "Bizcochos Borrachos", "Cabrito Asado", "Migas Alcarreñas"],
+    "signatureLandmark": {
+      "name": "Palacio del Infantado",
+      "lat": 40.6365,
+      "lng": -3.1673,
+      "fact": "Built in 1480, its stone façade is studded with hundreds of diamond-shaped carvings."
+    }
+  },
+  {
+    "id": "huelva",
+    "name": "Huelva",
+    "province": "Huelva",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 37.2614,
+    "lng": -6.9447,
+    "radiusKm": 3.0,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Southwestern Atlantic province where Columbus sailed in 1492, home to Doñana National Park and pink Rio Tinto.",
+    "localFoods": ["Gambas Blancas de Huelva", "Jamón de Jabugo", "Fresas de Huelva", "Chocos Fritos"],
+    "signatureLandmark": {
+      "name": "Muelle de Riotinto",
+      "lat": 37.2504,
+      "lng": -6.9589,
+      "fact": "An iconic 19th-century steel shipping pier reaching into the Odiel estuary where minerals were loaded."
+    }
+  },
+  {
+    "id": "huesca",
+    "name": "Huesca",
+    "province": "Huesca",
+    "region": "Aragón",
+    "regionId": "aragon",
+    "lat": 42.1401,
+    "lng": -0.4089,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Gateway to the towering Spanish Pyrenees and Ordesa National Park in northern Aragón.",
+    "localFoods": ["Trenza de Almudévar", "Ternasco de Aragón", "Longaniza de Graus", "Castañas de Mazapán"],
+    "signatureLandmark": {
+      "name": "Catedral de Huesca",
+      "lat": 42.1406,
+      "lng": -0.4085,
+      "fact": "Standing on the highest point of old Huesca, its towering Gothic spire overlooks the Pyrenean foothills."
+    }
+  },
+  {
+    "id": "jaen",
+    "name": "Jaén",
+    "province": "Jaén",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 37.7796,
+    "lng": -3.7849,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": ["Jaen"],
+    "hint": "The world's olive oil capital in northern Andalucía, with over 66 million olive trees and hilltop castles.",
+    "localFoods": ["Aceite de Oliva Virgen Extra", "Pipirrana Jiennense", "Ochíos con Aceite", "Andrajos"],
+    "signatureLandmark": {
+      "name": "Catedral de Jaén",
+      "lat": 37.7651,
+      "lng": -3.7899,
+      "fact": "Designed by Andrés de Vandelvira in the 1500s, it became the blueprint for Renaissance cathedrals in Latin America."
+    }
+  },
+  {
+    "id": "la-rioja",
+    "name": "Logroño",
+    "province": "La Rioja",
+    "region": "La Rioja",
+    "regionId": "la-rioja",
+    "lat": 42.4627,
+    "lng": -2.4449,
+    "radiusKm": 2.8,
+    "capitalDiffers": true,
+    "altNames": ["Rioja", "Logrono"],
+    "hint": "Famous Ebro Valley region of vineyards and dinosaur footprints; its capital city is Logroño.",
+    "localFoods": ["Patatas a la Riojana", "Pinchos de Calle Laurel", "Peras al Vino", "Fardelejos"],
+    "signatureLandmark": {
+      "name": "Concatedral de Santa María de la Redonda",
+      "lat": 42.4663,
+      "lng": -2.4453,
+      "fact": "Its twin Baroque bell towers frame Logroño's main square along the Camino de Santiago."
+    }
+  },
+  {
+    "id": "las-palmas",
+    "name": "Las Palmas de Gran Canaria",
+    "province": "Las Palmas",
+    "region": "Canarias",
+    "regionId": "canarias",
+    "lat": 28.1235,
+    "lng": -15.4363,
+    "radiusKm": 3.8,
+    "capitalDiffers": true,
+    "altNames": ["Gran Canaria", "Las Palmas de Gran Canaria"],
+    "hint": "Eastern Canary Islands province uniting Gran Canaria, Lanzarote, and Fuerteventura in the Atlantic.",
+    "localFoods": ["Papas Arrugadas con Mojo", "Gofio Escaldado", "Bienmesabe", "Queso de Flor"],
+    "signatureLandmark": {
+      "name": "Playa de Las Canteras",
+      "lat": 28.1380,
+      "lng": -15.4378,
+      "fact": "A natural volcanic reef called La Barra shelters this 3-kilometer golden urban beach like a giant swimming pool."
+    }
+  },
+  {
+    "id": "leon",
+    "name": "León",
+    "province": "León",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 42.5987,
+    "lng": -5.5671,
+    "radiusKm": 3.0,
+    "capitalDiffers": false,
+    "altNames": ["Leon"],
+    "hint": "Ancient medieval kingdom in northwestern Castilla y León, famous for stained-glass windows and Casa Botines.",
+    "localFoods": ["Cecina de León", "Mantecadas de Astorga", "Botillo del Bierzo", "Tapas del Barrio Húmedo"],
+    "signatureLandmark": {
+      "name": "Catedral de León",
+      "lat": 42.5994,
+      "lng": -5.5672,
+      "fact": "Known as the 'House of Light', it boasts nearly 1,800 square meters of glowing medieval stained glass."
+    }
+  },
+  {
+    "id": "lleida",
+    "name": "Lleida",
+    "province": "Lleida",
+    "region": "Cataluña",
+    "regionId": "cataluna",
+    "lat": 41.6176,
+    "lng": 0.6200,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": ["Lérida", "Lerida"],
+    "hint": "Cataluña's only landlocked province, stretching from the Segre orchards up into the high Pyrenees.",
+    "localFoods": ["Caracoles a la Llauna", "Coca de Recapte", "Peras de Lleida", "Panadons"],
+    "signatureLandmark": {
+      "name": "La Seu Vella",
+      "lat": 41.6180,
+      "lng": 0.6267,
+      "fact": "This majestic hilltop cathedral-fortress dominates the skyline above the Segre River."
+    }
+  },
+  {
+    "id": "lugo",
+    "name": "Lugo",
+    "province": "Lugo",
+    "region": "Galicia",
+    "regionId": "galicia",
+    "lat": 43.0097,
+    "lng": -7.5567,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Eastern Galician province home to the only completely intact Roman city walls in the entire world.",
+    "localFoods": ["Pulpo á Feira", "Queso de Arzúa-Ulloa", "Caldo Gallego", "Empanada de Zorza"],
+    "signatureLandmark": {
+      "name": "Muralla Romana de Lugo",
+      "lat": 43.0110,
+      "lng": -7.5558,
+      "fact": "Built in the 3rd century AD, you can still walk the entire 2.1-kilometer top of this UNESCO Roman wall."
+    }
+  },
+  {
+    "id": "malaga",
+    "name": "Málaga",
+    "province": "Málaga",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 36.7213,
+    "lng": -4.4214,
+    "radiusKm": 3.8,
+    "capitalDiffers": false,
+    "altNames": ["Malaga"],
+    "hint": "Heart of the Costa del Sol in Andalucía and birthplace of famous painter Pablo Picasso.",
+    "localFoods": ["Espetos de Sardinas", "Ajoblanco", "Porra Antequerana", "Campero Malagueño"],
+    "signatureLandmark": {
+      "name": "Alcazaba de Málaga",
+      "lat": 36.7214,
+      "lng": -4.4158,
+      "fact": "An 11th-century palatial fortress built right beside a 2,000-year-old Roman theater."
+    }
+  },
+  {
+    "id": "melilla",
+    "name": "Melilla",
+    "province": "Melilla",
+    "region": "Melilla",
+    "regionId": "melilla",
+    "lat": 35.2923,
+    "lng": -2.9381,
+    "radiusKm": 2.2,
+    "capitalDiffers": false,
+    "altNames": ["Ciudad Autónoma de Melilla"],
+    "hint": "Spanish autonomous city on the Mediterranean coast of North Africa, famous for Modernist architecture.",
+    "localFoods": ["Pinchitos Morunos", "Rape a la Rusadir", "Pastela", "Miel y Hojaldres"],
+    "signatureLandmark": {
+      "name": "Melilla La Vieja",
+      "lat": 35.2939,
+      "lng": -2.9333,
+      "fact": "This cliffside 16th-century citadel hides a secret network of carved limestone caves called Cuevas del Conventico."
+    }
+  },
+  {
+    "id": "murcia",
+    "name": "Murcia",
+    "province": "Murcia",
+    "region": "Región de Murcia",
+    "regionId": "murcia",
+    "lat": 37.9922,
+    "lng": -1.1307,
+    "radiusKm": 3.4,
+    "capitalDiffers": false,
+    "altNames": ["Región de Murcia"],
+    "hint": "Known as 'Europe's Orchard' in southeastern Spain along the Segura River and Mar Menor lagoon.",
+    "localFoods": ["Paparajotes", "Pastel de Carne Murciano", "Zarangollo", "Marinera"],
+    "signatureLandmark": {
+      "name": "Catedral de Murcia",
+      "lat": 37.9840,
+      "lng": -1.1286,
+      "fact": "Its bell tower reaches 93 meters—the second tallest cathedral tower in all of Spain."
+    }
+  },
+  {
+    "id": "navarra",
+    "name": "Pamplona",
+    "province": "Navarra",
+    "region": "Comunidad Foral de Navarra",
+    "regionId": "navarra",
+    "lat": 42.8125,
+    "lng": -1.6458,
+    "radiusKm": 3.2,
+    "capitalDiffers": true,
+    "altNames": ["Nafarroa", "Comunidad Foral de Navarra"],
+    "hint": "Pyrenean community blending dense forests and Bardenas Reales badlands; its capital is Pamplona.",
+    "localFoods": ["Pimientos del Piquillo", "Espárragos de Navarra", "Chistorra", "Cuajada Navarra"],
+    "signatureLandmark": {
+      "name": "Plaza del Castillo",
+      "lat": 42.8168,
+      "lng": -1.6429,
+      "fact": "Nicknamed Pamplona's 'living room', this grand historic square sits at the heart of the old quarter."
+    }
+  },
+  {
+    "id": "ourense",
+    "name": "Ourense",
+    "province": "Ourense",
+    "region": "Galicia",
+    "regionId": "galicia",
+    "lat": 42.3358,
+    "lng": -7.8639,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": ["Orense"],
+    "hint": "Galicia's only inland province, famous for steaming natural hot springs right in the city center.",
+    "localFoods": ["Pulpo á Feira", "Castañas Asadas", "Bica de Trives", "Empanada Gallega"],
+    "signatureLandmark": {
+      "name": "Puente Romano de Ourense",
+      "lat": 42.3455,
+      "lng": -7.8689,
+      "fact": "First built under Emperor Augustus, its lofty central arch spans the Miño River."
+    }
+  },
+  {
+    "id": "pontevedra",
+    "name": "Pontevedra",
+    "province": "Pontevedra",
+    "region": "Galicia",
+    "regionId": "galicia",
+    "lat": 42.4310,
+    "lng": -8.6444,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Southwestern Galician Rías Baixas province with a car-free historic capital and the Cíes Islands.",
+    "localFoods": ["Mejillones al Vapor", "Empanada de Zamburiñas", "Filloas", "Tarta de Almendra"],
+    "signatureLandmark": {
+      "name": "Iglesia de la Peregrina",
+      "lat": 42.4315,
+      "lng": -8.6435,
+      "fact": "Its curved Baroque floor plan is uniquely shaped like a scallop shell—the symbol of the Camino de Santiago!"
+    }
+  },
+  {
+    "id": "salamanca",
+    "name": "Salamanca",
+    "province": "Salamanca",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 40.9701,
+    "lng": -5.6635,
+    "radiusKm": 2.8,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "The 'Golden City' of sandstone in western Castilla y León, home to Spain's oldest university (1218).",
+    "localFoods": ["Hornazo Salmantino", "Jamón de Guijuelo", "Farinato", "Chochos de Yema"],
+    "signatureLandmark": {
+      "name": "Plaza Mayor de Salamanca",
+      "lat": 40.9650,
+      "lng": -5.6641,
+      "fact": "Glowing warm gold at sunset, this 18th-century Baroque square is lined with 88 sculpted stone arches."
+    }
+  },
+  {
+    "id": "santa-cruz-de-tenerife",
+    "name": "Santa Cruz de Tenerife",
+    "province": "Santa Cruz de Tenerife",
+    "region": "Canarias",
+    "regionId": "canarias",
+    "lat": 28.4636,
+    "lng": -16.2518,
+    "radiusKm": 3.5,
+    "capitalDiffers": false,
+    "altNames": ["Tenerife", "Santa Cruz"],
+    "hint": "Western Canary Islands province crowned by Mount Teide (3,715m)—the highest mountain in all of Spain!",
+    "localFoods": ["Papas Arrugadas con Mojo", "Barraquito", "Gofio", "Queso Asado con Miel"],
+    "signatureLandmark": {
+      "name": "Auditorio de Tenerife",
+      "lat": 28.4560,
+      "lng": -16.2514,
+      "fact": "Designed by Santiago Calatrava, its sweeping white wing rises like an ocean wave right beside the Atlantic."
+    }
+  },
+  {
+    "id": "segovia",
+    "name": "Segovia",
+    "province": "Segovia",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 40.9429,
+    "lng": -4.1088,
+    "radiusKm": 2.6,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Just north of Madrid's mountains, famed for its towering Roman Aqueduct and fairy-tale Alcázar castle.",
+    "localFoods": ["Cochinillo Asado", "Ponche Segoviano", "Judiones de La Granja", "Sopa Castellana"],
+    "signatureLandmark": {
+      "name": "Acueducto de Segovia",
+      "lat": 40.9481,
+      "lng": -4.1178,
+      "fact": "Its 167 Roman granite arches have stood 28 meters tall for nearly 2,000 years—with zero mortar!"
+    }
+  },
+  {
+    "id": "sevilla",
+    "name": "Sevilla",
+    "province": "Sevilla",
+    "region": "Andalucía",
+    "regionId": "andalucia",
+    "lat": 37.3891,
+    "lng": -5.9845,
+    "radiusKm": 4.2,
+    "capitalDiffers": false,
+    "altNames": ["Seville"],
+    "hint": "Capital of Andalucía along the Guadalquivir River, famous for Plaza de España, La Giralda, and flamenco.",
+    "localFoods": ["Gazpacho Andaluz", "Serranito", "Espinacas con Garbanzos", "Torrijas Sevillanas"],
+    "signatureLandmark": {
+      "name": "Plaza de España",
+      "lat": 37.3772,
+      "lng": -5.9869,
+      "fact": "Its curved brick colonnade has 48 colorful tiled alcoves—one representing every Spanish province!"
+    }
+  },
+  {
+    "id": "soria",
+    "name": "Soria",
+    "province": "Soria",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 41.7636,
+    "lng": -2.4649,
+    "radiusKm": 2.4,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Peaceful pine-forested province on the upper Duero River, cherished by Spanish poet Antonio Machado.",
+    "localFoods": ["Torreznos de Soria", "Mantequilla de Soria", "Migas Pastoriles", "Yemas Sorianas"],
+    "signatureLandmark": {
+      "name": "Ermita de San Saturio",
+      "lat": 41.7517,
+      "lng": -2.4563,
+      "fact": "Built straight into a rocky cliff above the Duero River, its octagonal chapel seems to grow out of stone."
+    }
+  },
+  {
+    "id": "tarragona",
+    "name": "Tarragona",
+    "province": "Tarragona",
+    "region": "Cataluña",
+    "regionId": "cataluna",
+    "lat": 41.1189,
+    "lng": 1.2445,
+    "radiusKm": 3.0,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Southern Catalan Costa Dorada port, once Roman Tarraco with a seaside Roman Amphitheater.",
+    "localFoods": ["Calçots con Romesco", "Xató", "Suquet de Peix", "Menjar Blanc"],
+    "signatureLandmark": {
+      "name": "Anfiteatro Romano de Tarraco",
+      "lat": 41.1146,
+      "lng": 1.2588,
+      "fact": "Carved beside the turquoise Mediterranean in the 2nd century AD, it once seated 15,000 spectators."
+    }
+  },
+  {
+    "id": "teruel",
+    "name": "Teruel",
+    "province": "Teruel",
+    "region": "Aragón",
+    "regionId": "aragon",
+    "lat": 40.3456,
+    "lng": -1.1065,
+    "radiusKm": 2.4,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Southern Aragón mountain province famous for UNESCO Mudéjar brick towers and Dinópolis fossils.",
+    "localFoods": ["Jamón de Teruel", "Suspiros de Amante", "Migas Turolenses", "Ternasco Asado"],
+    "signatureLandmark": {
+      "name": "Torre Mudéjar de El Salvador",
+      "lat": 40.3418,
+      "lng": -1.1077,
+      "fact": "Decorated with gleaming green and white glazed ceramic tiles, it is a masterpiece of 14th-century Mudéjar art."
+    }
+  },
+  {
+    "id": "toledo",
+    "name": "Toledo",
+    "province": "Toledo",
+    "region": "Castilla-La Mancha",
+    "regionId": "castilla-la-mancha",
+    "lat": 39.8628,
+    "lng": -4.0273,
+    "radiusKm": 3.0,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Historic hilltop 'City of Three Cultures' encircled by the Tagus River and capital of Castilla-La Mancha.",
+    "localFoods": ["Mazapán de Toledo", "Carcamusas", "Perdiz Estofada", "Queso Manchego"],
+    "signatureLandmark": {
+      "name": "Alcázar de Toledo",
+      "lat": 39.8581,
+      "lng": -4.0206,
+      "fact": "Sitting at the highest point of Toledo, this four-towered stone fortress overlooks a sweeping bend of the Tagus."
+    }
+  },
+  {
+    "id": "valencia",
+    "name": "Valencia",
+    "province": "Valencia",
+    "region": "Comunitat Valenciana",
+    "regionId": "comunitat-valenciana",
+    "lat": 39.4699,
+    "lng": -0.3763,
+    "radiusKm": 4.5,
+    "capitalDiffers": false,
+    "altNames": ["València", "València/Valencia"],
+    "hint": "Birthplace of Paella on the Mediterranean coast, home to the futuristic City of Arts and Sciences.",
+    "localFoods": ["Paella Valenciana", "Horchata con Fartons", "Buñuelos de Calabaza", "Agua de Valencia Sin Alcohol"],
+    "signatureLandmark": {
+      "name": "Ciudad de las Artes y las Ciencias",
+      "lat": 39.4549,
+      "lng": -0.3504,
+      "fact": "Built in a converted dry riverbed park, this dazzling complex holds Europe's largest oceanographic aquarium."
+    }
+  },
+  {
+    "id": "valladolid",
+    "name": "Valladolid",
+    "province": "Valladolid",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 41.6523,
+    "lng": -4.7245,
+    "radiusKm": 3.4,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Heart of Castilla y León along the Pisuerga River, once a royal court where Cervantes lived.",
+    "localFoods": ["Lechazo Churro", "Sopa de Ajo", "Mantecados de Portillo", "Pinchos de Valladolid"],
+    "signatureLandmark": {
+      "name": "Plaza Mayor de Valladolid",
+      "lat": 41.6521,
+      "lng": -4.7286,
+      "fact": "Rebuilt in red brick in 1561, it was the first regular rectangular main square in Spain—inspiring Madrid's!"
+    }
+  },
+  {
+    "id": "vizcaya",
+    "name": "Bilbao",
+    "province": "Vizcaya",
+    "region": "País Vasco",
+    "regionId": "pais-vasco",
+    "lat": 43.2630,
+    "lng": -2.9350,
+    "radiusKm": 3.8,
+    "capitalDiffers": true,
+    "altNames": ["Bizkaia", "Biscay"],
+    "hint": "Basque maritime province whose capital Bilbao shines with the titanium Guggenheim Museum.",
+    "localFoods": ["Bacalao al Pil-Pil", "Pintxos Bilbaínos", "Carolina Pastel", "Bollo de Mantequilla"],
+    "signatureLandmark": {
+      "name": "Museo Guggenheim Bilbao",
+      "lat": 43.2687,
+      "lng": -2.9340,
+      "fact": "Clad in 33,000 gleaming titanium sheets, Frank Gehry's ship-shaped museum is guarded by a giant flower Puppy."
+    }
+  },
+  {
+    "id": "zamora",
+    "name": "Zamora",
+    "province": "Zamora",
+    "region": "Castilla y León",
+    "regionId": "castilla-y-leon",
+    "lat": 41.5035,
+    "lng": -5.7468,
+    "radiusKm": 2.5,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Known as the 'Museum of Romanesque Art' on the Duero River, boasting more Romanesque churches than any other European city.",
+    "localFoods": ["Arroz a la Zamorana", "Queso Zamorano", "Rebojo Zamorano", "Garbanzos de Fuentesaúco"],
+    "signatureLandmark": {
+      "name": "Catedral de Zamora",
+      "lat": 41.4991,
+      "lng": -5.7545,
+      "fact": "Its unique Byzantine-style stone dome is covered in overlapping fish-scale tiles from the 12th century."
+    }
+  },
+  {
+    "id": "zaragoza",
+    "name": "Zaragoza",
+    "province": "Zaragoza",
+    "region": "Aragón",
+    "regionId": "aragon",
+    "lat": 41.6488,
+    "lng": -0.8891,
+    "radiusKm": 3.8,
+    "capitalDiffers": false,
+    "altNames": [],
+    "hint": "Capital of Aragón on the mighty Ebro River, crowned by the colorful tiled domes of Basílica del Pilar.",
+    "localFoods": ["Ternasco de Aragón", "Frutas de Aragón", "Migas Aragonesas", "Borraja con Patatas"],
+    "signatureLandmark": {
+      "name": "Basílica de Nuestra Señora del Pilar",
+      "lat": 41.6566,
+      "lng": -0.8784,
+      "fact": "Standing right on the Ebro's bank, its 11 gleaming tiled domes and four tall towers define Zaragoza's skyline."
+    }
+  }
+]
