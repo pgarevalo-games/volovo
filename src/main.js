@@ -102,7 +102,6 @@ class VolovoApp {
       selCityGhost: document.getElementById('selCityGhost'),
       modeSelector: document.getElementById('modeSelector'),
       diffSelector: document.getElementById('diffSelector'),
-      mapStyleSelector: document.getElementById('mapStyleSelector'),
       timeSelector: document.getElementById('timeSelector'),
       flyNowBtn: document.getElementById('flyNowBtn'),
       launchStatus: document.getElementById('launchStatus'),
@@ -124,8 +123,6 @@ class VolovoApp {
       hudWeatherIcon: document.getElementById('hudWeatherIcon'),
       hudWindText: document.getElementById('hudWindText'),
       hudWindArrow: document.getElementById('hudWindArrow'),
-      hudMapStyleBtn: document.getElementById('hudMapStyleBtn'),
-      hudMapStyleLabel: document.getElementById('hudMapStyleLabel'),
 
       hudOrderCard: document.getElementById('hudOrderCard'),
       hudOrderPhase: document.getElementById('hudOrderPhase'),
@@ -196,7 +193,6 @@ class VolovoApp {
       settingsModal: document.getElementById('settingsModal'),
       settingsModalTitle: document.getElementById('settingsModalTitle'),
       settingsCloseBtn: document.getElementById('settingsCloseBtn'),
-      setMapStyle: document.getElementById('setMapStyle'),
       setTimeOfDay: document.getElementById('setTimeOfDay'),
       setLiveWind: document.getElementById('setLiveWind'),
       setInfBattery: document.getElementById('setInfBattery'),
@@ -318,11 +314,6 @@ class VolovoApp {
     });
     this._bindSegControl(this.el.diffSelector, this.settings.difficulty, (val) => {
       this.settings = updateSettings({ difficulty: val });
-    });
-    this._bindSegControl(this.el.mapStyleSelector, this.settings.mapStyle || 'voyager', (val) => {
-      this.settings = updateSettings({ mapStyle: val });
-      this.scene.setMapStyle(val);
-      this._syncMapStyleBadge();
     });
     this._bindSegControl(this.el.timeSelector, this.settings.timeOfDay, (val) => {
       this.settings = updateSettings({ timeOfDay: val });
@@ -547,13 +538,6 @@ class VolovoApp {
     this.el.hudCameraBtn.addEventListener('click', () => this.cycleCameraView());
     this.el.hudPhotoBtn.addEventListener('click', () => this.capturePostcard());
     this.el.hudMuteBtn.addEventListener('click', () => this.toggleMute());
-    this.el.hudMapStyleBtn.addEventListener('click', () => {
-      const next = this.settings.mapStyle === 'satellite' ? 'voyager' : 'satellite';
-      this.settings = updateSettings({ mapStyle: next });
-      this.scene.setMapStyle(next);
-      this._syncMapStyleBadge();
-      this._syncStartSelectors();
-    });
     this.el.hudGarageBtn.addEventListener('click', () => {
       this.paused = true;
       this.garageModal.open();
@@ -605,12 +589,6 @@ class VolovoApp {
       this.returnToStartScreen();
     });
 
-    this.el.setMapStyle.addEventListener('change', () => {
-      this.settings = updateSettings({ mapStyle: this.el.setMapStyle.value });
-      this.scene.setMapStyle(this.settings.mapStyle);
-      this._syncMapStyleBadge();
-      this._syncStartSelectors();
-    });
     this.el.setTimeOfDay.addEventListener('change', () => {
       this.settings = updateSettings({ timeOfDay: this.el.setTimeOfDay.value });
       this.scene.setTimeOfDay(this.settings.timeOfDay, this.activeWeather, this.profile);
@@ -665,7 +643,7 @@ class VolovoApp {
     this._initPwaSupport();
     this._syncMuteIcon();
     this.scene.init({
-      mapStyle: this.settings.mapStyle || 'voyager',
+      mapStyle: 'voyager',
       mobileLowRes: this.settings.mobileLowRes,
     });
     this.scene.rebuildDroneModel(this.profile);
@@ -698,15 +676,7 @@ class VolovoApp {
     const sync = (el, val) => el.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.val === val));
     sync(this.el.modeSelector, this.settings.gameMode);
     sync(this.el.diffSelector, this.settings.difficulty);
-    sync(this.el.mapStyleSelector, this.settings.mapStyle || 'voyager');
     sync(this.el.timeSelector, this.settings.timeOfDay);
-  }
-
-  _syncMapStyleBadge() {
-    const isSat = this.settings.mapStyle === 'satellite';
-    this.el.hudMapStyleBtn.innerHTML = isSat
-      ? `🛰️ <span id="hudMapStyleLabel">${t('hudSatellite')}</span>`
-      : `🗺️ <span id="hudMapStyleLabel">${t('hudGameMap')}</span>`;
   }
 
   _refreshStartScreenCard() {
@@ -731,7 +701,7 @@ class VolovoApp {
     this.el.selCityStamp.textContent = hasStamp ? t('cityStamped') : t('noStamp');
     this.el.selCityStamp.classList.toggle('earned', hasStamp);
 
-    const expectedTotal = city.id === 'madrid' ? 14 : city.id === 'palencia' || city.id === 'barcelona' ? 6 : Math.max(6, disc.length);
+    const expectedTotal = city.id === 'madrid' ? 17 : city.id === 'palencia' || city.id === 'barcelona' ? 6 : Math.max(6, disc.length);
     this.el.selCityLandmarks.textContent = `${disc.length} / ${expectedTotal}`;
     this.el.selCityGhost.textContent = ghost ? `${ghost.duration}s PB` : t('noRecordYet');
 
@@ -762,7 +732,7 @@ class VolovoApp {
       this.activeWeather = weather;
 
       const discIds = getDiscoveredLandmarks(city.id);
-      this.scene.setMapStyle(this.settings.mapStyle || 'voyager');
+      this.scene.setMapStyle('voyager');
       this.scene.loadCityWorld(city, pois, discIds);
       this.scene.setTimeOfDay(this.settings.timeOfDay, weather, this.profile);
       this.scene.rebuildDroneModel(this.profile);
@@ -809,7 +779,7 @@ class VolovoApp {
         region: city.region,
         mode: this.settings.gameMode,
         difficulty: this.settings.difficulty,
-        map_style: this.settings.mapStyle || 'voyager',
+        map_style: 'voyager',
         time_of_day: this.settings.timeOfDay,
       });
     } catch (err) {
@@ -869,7 +839,6 @@ class VolovoApp {
     this.el.hudCameraLabel.textContent = cameraLabel(this.scene.cameraView);
     this.el.fpvReticle.classList.toggle('hidden', this.scene.cameraView !== 'fpv');
 
-    this._syncMapStyleBadge();
     this._syncWalletUi();
     this._syncDiscoveredCountUi();
   }
@@ -929,7 +898,6 @@ class VolovoApp {
     this.el.settingsModalTitle.textContent = inFlight ? t('settingsPausedTitle') : t('settingsTitle');
     this.el.inFlightPauseActions.classList.toggle('hidden', !inFlight);
 
-    this.el.setMapStyle.value = this.settings.mapStyle || 'voyager';
     this.el.setTimeOfDay.value = this.settings.timeOfDay;
     this.el.setLiveWind.checked = this.settings.useLiveWind;
     this.el.setInfBattery.checked = this.settings.freeFlightInfiniteBattery;

@@ -58,6 +58,14 @@ export const FLAGSHIP_POIS = {
         fact: 'With 3,418 rooms, Madrid’s Royal Palace is the largest functioning royal palace in Western Europe!',
       },
       {
+        id: 'mad-almudena',
+        name: 'Catedral de la Almudena',
+        category: 'cathedral',
+        lat: 40.4156,
+        lng: -3.7145,
+        fact: 'Facing the Royal Palace, Madrid’s neoclassical cathedral took over a century to finish and sports a vivid Neo-Gothic interior!',
+      },
+      {
         id: 'mad-puerta-sol',
         name: 'Puerta del Sol',
         category: 'square',
@@ -104,6 +112,22 @@ export const FLAGSHIP_POIS = {
         lat: 40.4065,
         lng: -3.6896,
         fact: "Madrid's main high-speed AVE train station—its 1892 iron hall houses a lush indoor tropical garden!",
+      },
+      {
+        id: 'mad-bernabeu',
+        name: 'Santiago Bernabéu',
+        category: 'attraction',
+        lat: 40.4530,
+        lng: -3.6883,
+        fact: "Madrid's iconic football stadium on Paseo de la Castellana, wrapped in a gleaming curved metallic facade!",
+      },
+      {
+        id: 'mad-madrid-rio',
+        name: 'Madrid Río',
+        category: 'park',
+        lat: 40.4094,
+        lng: -3.7219,
+        fact: 'A riverside park along the Manzanares River filled with lush groves, promenades, and white arched bridges.',
       },
       {
         id: 'mad-cuatro-torres',

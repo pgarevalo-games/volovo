@@ -96,7 +96,7 @@ const DEFAULT_SETTINGS = {
   difficulty: 'easy', // easy | medium | hard
   gameMode: 'delivery', // delivery | free
   timeOfDay: 'live', // live | day | sunset | night
-  mapStyle: 'voyager', // voyager (Game Map) | satellite (Real Satellite)
+  mapStyle: 'voyager', // Game Map only
   useLiveWind: true,
   freeFlightInfiniteBattery: true,
   unlockAllMode: false,
