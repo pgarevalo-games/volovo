@@ -127,8 +127,11 @@ class VolovoApp {
       hudOrderCard: document.getElementById('hudOrderCard'),
       hudOrderPhase: document.getElementById('hudOrderPhase'),
       hudOrderVip: document.getElementById('hudOrderVip'),
+      hudOrderScenic: document.getElementById('hudOrderScenic'),
       hudOrderDist: document.getElementById('hudOrderDist'),
       hudOrderTimer: document.getElementById('hudOrderTimer'),
+      hudOrderToggleBtn: document.getElementById('hudOrderToggleBtn'),
+      hudOrderTarget: document.getElementById('hudOrderTarget'),
       hudOrderTitle: document.getElementById('hudOrderTitle'),
       hudOrderSub: document.getElementById('hudOrderSub'),
       hudVipMeter: document.getElementById('hudVipMeter'),
@@ -548,6 +551,10 @@ class VolovoApp {
     });
     this.el.hudPauseBtn.addEventListener('click', () => this.openSettingsModal(true));
 
+    this.el.hudOrderCard.addEventListener('click', () => {
+      this._setOrderCardExpanded(!this.el.hudOrderCard.classList.contains('is-expanded'));
+    });
+
     this.el.hudExplorerBtn.addEventListener('click', () => {
       this.el.explorerDrawer.classList.toggle('hidden');
       if (!this.el.explorerDrawer.classList.contains('hidden')) {
@@ -665,6 +672,7 @@ class VolovoApp {
     this.el.fpvReticle.classList.add('hidden');
     this.el.boostVignette.classList.add('hidden');
     this.el.explorerDrawer.classList.add('hidden');
+    this._setOrderCardExpanded(false);
     this.el.startScreen.classList.remove('hidden');
     this.spainMap.setSelectedCity(this.selectedCity.id);
     this._syncStartSelectors();
@@ -755,6 +763,7 @@ class VolovoApp {
       this.el.startScreen.classList.add('hidden');
       this.el.hudLayer.classList.remove('hidden');
       this.el.worldLabelLayer.classList.remove('hidden');
+      this._setOrderCardExpanded(false);
       this._syncFlightHudStatic();
       this._updateLiveHud(null);
       this.inFlight = true;
@@ -841,6 +850,21 @@ class VolovoApp {
 
     this._syncWalletUi();
     this._syncDiscoveredCountUi();
+    this._syncOrderToggleUi();
+  }
+
+  _setOrderCardExpanded(expanded) {
+    if (!this.el.hudOrderCard) return;
+    this.el.hudOrderCard.classList.toggle('is-expanded', Boolean(expanded));
+    this._syncOrderToggleUi();
+  }
+
+  _syncOrderToggleUi() {
+    if (!this.el.hudOrderToggleBtn || !this.el.hudOrderCard) return;
+    const expanded = this.el.hudOrderCard.classList.contains('is-expanded');
+    this.el.hudOrderToggleBtn.setAttribute('aria-expanded', String(expanded));
+    this.el.hudOrderToggleBtn.setAttribute('aria-label', t(expanded ? 'orderCollapseAria' : 'orderExpandAria'));
+    this.el.hudOrderToggleBtn.textContent = expanded ? '▴' : '▾';
   }
 
   _syncWalletUi() {
@@ -1295,7 +1319,15 @@ class VolovoApp {
       this.el.hudOrderPhase.classList.toggle('deliver', isDeliver);
 
       this.el.hudOrderVip.classList.toggle('hidden', !order.vipType);
-      if (order.vipType) this.el.hudOrderVip.textContent = order.vipType === 'ice_cream' ? '🍦 VIP' : '🍲 VIP';
+      const tiltDeg = Math.round((Math.max(Math.abs(p.pitch), Math.abs(p.roll)) * 180) / Math.PI);
+      if (order.vipType === 'ice_cream') {
+        this.el.hudOrderVip.textContent = isDeliver ? `🍦 ${Math.round(order.iceCreamColdPct)}%` : '🍦 VIP';
+      } else if (order.vipType === 'soup') {
+        this.el.hudOrderVip.textContent = isDeliver ? `🍲 ${tiltDeg}°` : '🍲 VIP';
+      }
+
+      const hasScenic = Boolean(isDeliver && order.scenicWaypoint && !order.scenicWaypoint.collected);
+      this.el.hudOrderScenic?.classList.toggle('hidden', !hasScenic);
 
       const distM = missionInfo ? Math.round(missionInfo.distM) : 0;
       this.el.hudOrderDist.textContent = distM >= 1000 ? `${(distM / 1000).toFixed(2)} km` : `${distM} m`;
@@ -1307,15 +1339,21 @@ class VolovoApp {
       this.el.hudOrderTimer.classList.toggle('urgent', sec <= 20);
 
       if (isDeliver) {
+        if (this.el.hudOrderTarget) {
+          this.el.hudOrderTarget.textContent = `🎯 ${order.dropoff.name}`;
+        }
         this.el.hudOrderTitle.textContent = t('orderDeliverTitle', {
           item: order.itemText,
           dropoff: order.dropoff.name,
         });
         this.el.hudOrderSub.textContent =
-          order.scenicWaypoint && !order.scenicWaypoint.collected
+          hasScenic
             ? t('orderDeliverScenic', { name: order.scenicWaypoint.name })
             : t('orderDeliverSub', { pay: order.basePay });
       } else {
+        if (this.el.hudOrderTarget) {
+          this.el.hudOrderTarget.textContent = `📍 ${order.pickup.name}`;
+        }
         this.el.hudOrderTitle.textContent = t('orderPickupTitle', {
           item: order.itemText,
           pickup: order.pickup.name,
@@ -1329,7 +1367,6 @@ class VolovoApp {
         this.el.hudVipMeterFill.style.width = `${order.iceCreamColdPct}%`;
       } else if (isDeliver && order.vipType === 'soup') {
         this.el.hudVipMeter.classList.remove('hidden');
-        const tiltDeg = Math.round((Math.max(Math.abs(p.pitch), Math.abs(p.roll)) * 180) / Math.PI);
         this.el.hudVipMeterLabel.textContent = t('vipSoupTilt', { deg: tiltDeg });
         this.el.hudVipMeterFill.style.width = `${Math.min(100, (tiltDeg / 35) * 100)}%`;
       } else {
