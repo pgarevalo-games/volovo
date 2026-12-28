@@ -329,9 +329,13 @@ export class DronePhysics {
       this.surfaceHeight = 0;
     }
 
-    // 5. City Flight Perimeter Pushback
+    // 5. City Flight Perimeter Pushback (always encloses all city POIs + margin)
     if (ctx.city) {
-      const maxRadiusM = Math.max(2400, (ctx.city.radiusKm || 3) * 1450);
+      const maxRadiusM = Math.max(
+        2400,
+        (ctx.city.radiusKm || 3) * 1450,
+        ctx.maxPoiRadiusM || 0
+      );
       const distFromCenter = distanceMeters(ctx.city.lat, ctx.city.lng, this.lat, this.lng);
       this.outOfBounds = distFromCenter > maxRadiusM * 0.92;
       if (distFromCenter > maxRadiusM) {

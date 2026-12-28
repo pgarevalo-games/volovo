@@ -87,6 +87,10 @@
             <button type="button" class="hud-chip" id="hudExplorerBtn" title="City Explorer Checklist">
               ★ <span id="hudDiscCount">0/14</span> <span data-i18n="hudLandmarks">Landmarks</span>
             </button>
+            <button type="button" class="hud-chip mastery-chip" id="hudMasteryChip" title="City Mastery Goal">
+              <span id="hudMasteryIcon">🏁</span>
+              <span id="hudMasteryText">0/2</span>
+            </button>
             <div class="hud-chip weather-chip" id="hudWeatherChip" title="Live Open-Meteo Weather">
               <span id="hudWeatherIcon">☀️</span>
               <span id="hudWindText">9 km/h</span>
@@ -158,6 +162,7 @@
           <strong id="explorerTitle">Madrid Landmarks</strong>
           <button type="button" class="icon-close" id="explorerCloseBtn">×</button>
         </div>
+        <div class="explorer-goal-box" id="explorerGoalBox"></div>
         <div class="explorer-list" id="explorerList"></div>
       </div>
 
@@ -290,8 +295,9 @@
                 <span class="stamp-pill" id="selCityStamp">○ No Stamp</span>
               </div>
 
-              <div class="launch-metrics">
-                <div><span data-i18n="labelLandmarks">Landmarks</span><strong id="selCityLandmarks">0 / 14</strong></div>
+              <div class="launch-metrics three-col">
+                <div><span data-i18n="labelMastery">Mastery</span><strong id="selCityMastery">0 / 2</strong></div>
+                <div><span data-i18n="labelLandmarks">Landmarks</span><strong id="selCityLandmarks">0 / 17</strong></div>
                 <div><span data-i18n="labelBestGhost">Best Ghost</span><strong id="selCityGhost">—</strong></div>
               </div>
 
@@ -461,6 +467,30 @@
           <div class="settings-footer" id="inFlightPauseActions">
             <button type="button" class="btn primary" id="resumeFlightBtn" data-i18n="btnResumeFlight">▶ Resume Flight</button>
             <button type="button" class="btn ghost" id="returnToMapBtn" data-i18n="btnReturnMap">🗺️ Spain Map / Switch City</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITY MASTERED / 100% EXPLORED CELEBRATION MODAL -->
+    <div id="masteryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="masteryTitle">
+      <div class="modal-card narrow mastery-modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="mastery-kicker" id="masteryKicker">★ PROVINCE MASTERED</span>
+            <h3 id="masteryTitle">Madrid Mastered!</h3>
+          </div>
+          <button type="button" class="icon-close" id="masteryCloseBtn" aria-label="Close">×</button>
+        </div>
+        <div class="mastery-body">
+          <p class="mastery-lead" id="masteryLead"></p>
+          <div class="mastery-delivery-note hidden" id="masteryDeliveryNote"></div>
+          <div class="mastery-region-banner hidden" id="masteryRegionBanner"></div>
+          <div class="mastery-stats" id="masteryStats"></div>
+          <div class="mastery-stamp-tip" id="masteryStampTip"></div>
+          <div class="mastery-actions">
+            <button type="button" class="btn primary" id="masteryGoMapBtn">🗺️ Spain Map — Next City</button>
+            <button type="button" class="btn ghost" id="masteryKeepFlyingBtn">🚁 Keep Flying</button>
           </div>
         </div>
       </div>

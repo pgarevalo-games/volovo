@@ -753,6 +753,14 @@ html, body {
   border: 1px solid rgba(148, 163, 184, 0.12);
 }
 
+.launch-metrics.three-col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.launch-metrics strong.is-mastered {
+  color: #6ee7b7;
+}
+
 .launch-metrics span {
   display: block;
   font-size: 10.5px;
@@ -984,6 +992,23 @@ html, body {
   border-color: var(--cyan);
 }
 
+.mastery-chip {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fef3c7;
+}
+
+.mastery-chip.is-mastered {
+  background: rgba(6, 78, 59, 0.88);
+  border-color: rgba(52, 211, 153, 0.82);
+  color: #d1fae5;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+}
+
+.mastery-chip.is-mastered:hover {
+  background: rgba(4, 120, 87, 0.95);
+  border-color: #fde68a;
+}
+
 .weather-chip {
   cursor: default;
 }
@@ -1194,6 +1219,43 @@ html, body {
   padding: 9px 12px;
   border-bottom: 1px solid var(--panel-border);
   font-size: 13px;
+}
+
+.explorer-goal-box {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--panel-border);
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+}
+
+.exp-goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exp-goal-badge {
+  font-weight: 800;
+  color: #fde68a;
+}
+
+.exp-goal-badge.done {
+  color: #6ee7b7;
+}
+
+.exp-goal-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.exp-map-btn {
+  width: 100%;
+  margin-top: 2px;
 }
 
 .explorer-list {
@@ -2128,6 +2190,125 @@ html, body {
 }
 .settings-footer .btn { flex: 1; }
 
+/* City Mastered / 100% Explored Celebration Modal */
+.mastery-modal-card {
+  border-color: rgba(52, 211, 153, 0.65);
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.72), 0 0 36px rgba(16, 185, 129, 0.22);
+}
+
+.mastery-kicker {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+  margin-bottom: 5px;
+}
+
+.mastery-kicker.is-complete {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: rgba(251, 191, 36, 0.65);
+  color: #fde68a;
+}
+
+.mastery-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.mastery-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+
+.mastery-delivery-note {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  font-size: 12px;
+  color: #bae6fd;
+  line-height: 1.4;
+}
+
+.mastery-region-banner {
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(16, 185, 129, 0.18));
+  border: 1px solid rgba(251, 191, 36, 0.6);
+  color: #fef3c7;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mastery-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mastery-stat-box {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 8px 9px;
+  text-align: center;
+}
+
+.mastery-stat-box span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.mastery-stat-box strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.mastery-stat-box.earned strong {
+  color: #6ee7b7;
+}
+
+.mastery-stamp-tip {
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--muted);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.mastery-stamp-tip.earned {
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.mastery-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.mastery-actions .btn {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 13.5px;
+}
+
 /* Responsive adjustments for smaller / mobile screens */
 @media (max-width: 960px) {
   .start-main {
@@ -2237,6 +2418,10 @@ html, body {
     padding: 3px 7px;
     background: rgba(11, 15, 25, 0.72);
     white-space: nowrap;
+  }
+
+  .mastery-chip.is-mastered {
+    background: rgba(6, 78, 59, 0.88);
   }
 
   .hud-center {
