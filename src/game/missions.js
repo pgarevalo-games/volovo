@@ -10,6 +10,8 @@ export class MissionManager {
     this.activeOrder = null;
     this.lastPickupId = null;
     this.lastDropoffId = null;
+    this.recentDropoffIds = [];
+    this.recentPickupIds = [];
     this.completedCountThisShift = 0;
   }
 
@@ -19,6 +21,9 @@ export class MissionManager {
     this.activeOrder = null;
     this.lastPickupId = null;
     this.lastDropoffId = null;
+    this.recentDropoffIds = [];
+    this.recentPickupIds = [];
+    this.completedCountThisShift = 0;
   }
 
   clearOrder() {
@@ -33,48 +38,46 @@ export class MissionManager {
     const preset = DIFFICULTY_PRESETS[difficulty] || DIFFICULTY_PRESETS.easy;
     const discSet = new Set(discoveredIds);
 
-    // Choose a pickup hub reasonably close to the drone (avoiding immediate repeat)
-    const pickupPool = pickups
-      .filter((p) => p.id !== this.lastPickupId || pickups.length === 1)
-      .map((p) => ({
-        p,
-        dist: distanceMeters(droneLat, droneLng, p.lat, p.lng),
-      }))
-      .sort((a, b) => a.dist - b.dist);
+    // 1. Choose the drop-off landmark FIRST:
+    //    - Strictly prioritize undiscovered landmarks so trips never loop downtown while
+    //      outer landmarks remain unexplored.
+    //    - Once all landmarks are discovered, cycle through every landmark in the city
+    //      before repeating any destination.
+    const dropoff = this._pickDropoffLandmark({
+      landmarks,
+      discSet,
+      droneLat,
+      droneLng,
+      difficulty,
+      preset,
+    });
 
-    const maxPickIdx = Math.min(pickupPool.length, difficulty === 'hard' ? 6 : 3);
-    const pickup = pickupPool[Math.floor(Math.random() * maxPickIdx)].p;
+    // 2. Choose the best pickup hub for this drop-off:
+    //    - Avoid repeating recent restaurants, minimize backtracking/detour, and match
+    //      the route leg nicely (giving a natural mid-route battery top-up on longer trips!).
+    const pickup = this._pickPickupForDropoff({
+      pickups,
+      dropoff,
+      droneLat,
+      droneLng,
+      difficulty,
+      preset,
+    });
 
-    // Choose a landmark drop-off whose distance matches difficulty, prioritizing undiscovered landmarks!
-    const candLandmarks = landmarks
-      .filter((l) => l.id !== this.lastDropoffId || landmarks.length === 1)
-      .map((l) => {
-        const d = distanceMeters(pickup.lat, pickup.lng, l.lat, l.lng);
-        const inBand = d >= preset.minRouteM && d <= preset.maxRouteM;
-        const isUndisc = !discSet.has(l.id);
-        // Score prefers distance band & undiscovered cultural destinations
-        let score = (inBand ? 100 : 0) + (isUndisc ? 45 : 0) + Math.random() * 35;
-        if (difficulty === 'hard') score += Math.min(80, d / 75);
-        else if (difficulty === 'easy') score -= Math.max(0, (d - 1100) / 30);
-        return { l, d, score };
-      })
-      .sort((a, b) => b.score - a.score);
-
-    const chosen = candLandmarks[0];
-    const dropoff = chosen.l;
-    const routeDistM = Math.max(220, chosen.d);
+    const routeDistM = Math.max(220, distanceMeters(pickup.lat, pickup.lng, dropoff.lat, dropoff.lng));
 
     // Pick authentic Spanish local food item + quantity
     const foods = this.city.localFoods || ['Tapas Variadas', 'Tortilla Española', 'Churros'];
     const food = foods[Math.floor(Math.random() * foods.length)];
     const qty = 1 + Math.floor(Math.random() * 2);
 
-    // ~30% chance of VIP Order (Melting Ice Cream or Spillable Soup)
+    // ~34% chance of VIP Order (Melting Ice Cream on shorter legs, or Spillable Soup)
     let vipType = null;
     let vipLabel = '';
     let displayItem = `${qty}× ${food}`;
     if (this.completedCountThisShift > 0 && Math.random() < 0.34) {
-      if (Math.random() < 0.5) {
+      const allowIceCream = routeDistM <= 2600;
+      if (allowIceCream && Math.random() < 0.5) {
         vipType = 'ice_cream';
         vipLabel = 'VIP MELTING ICE CREAM';
         displayItem = `🍦 ${qty}× Helado Artesanal`;
@@ -90,11 +93,18 @@ export class MissionManager {
 
     const approachDistM = distanceMeters(droneLat, droneLng, pickup.lat, pickup.lng);
     const estFlightTime = (approachDistM + routeDistM) / (preset.maxSpeed * 0.62) + 28;
-    const timeLimitSec = Math.round(clamp(estFlightTime * preset.timerMult, 50, 200));
+    const timeLimitSec = Math.round(clamp(estFlightTime * preset.timerMult, 50, 360));
     const basePay = Math.round((28 + routeDistM * 0.022) * (vipType ? 1.5 : 1.0));
 
     this.lastPickupId = pickup.id;
     this.lastDropoffId = dropoff.id;
+    if (!this.recentDropoffIds.includes(dropoff.id)) {
+      this.recentDropoffIds.push(dropoff.id);
+    }
+    this.recentPickupIds = [
+      pickup.id,
+      ...this.recentPickupIds.filter((id) => id !== pickup.id),
+    ].slice(0, Math.max(1, Math.min(4, pickups.length - 1)));
 
     this.activeOrder = {
       id: `ORD-${orderSeq++}`,
@@ -117,6 +127,93 @@ export class MissionManager {
     };
 
     return this.activeOrder;
+  }
+
+  _pickDropoffLandmark({ landmarks, discSet, droneLat, droneLng, difficulty, preset }) {
+    const nonImmediate = landmarks.filter((l) => l.id !== this.lastDropoffId || landmarks.length === 1);
+
+    // Tier 1: any undiscovered landmark (excluding immediate repeat when others exist)
+    let pool = nonImmediate.filter((l) => !discSet.has(l.id));
+    if (pool.length === 0) {
+      pool = landmarks.filter((l) => !discSet.has(l.id));
+    }
+
+    // Tier 2: all landmarks already discovered -> cycle through every landmark before repeating
+    if (pool.length === 0) {
+      const recentSet = new Set(this.recentDropoffIds);
+      pool = nonImmediate.filter((l) => !recentSet.has(l.id));
+      if (pool.length === 0) {
+        // Completed a full city tour cycle -> reset history (nonImmediate still prevents back-to-back repeat)
+        this.recentDropoffIds = [];
+        pool = nonImmediate;
+      }
+    }
+
+    const idealDist =
+      difficulty === 'hard'
+        ? Math.max(preset.minRouteM, 2400)
+        : difficulty === 'medium'
+          ? (preset.minRouteM + preset.maxRouteM) * 0.55
+          : (preset.minRouteM + preset.maxRouteM) * 0.5;
+
+    const ranked = pool
+      .map((l) => {
+        const dDrone = distanceMeters(droneLat, droneLng, l.lat, l.lng);
+        let score = 0;
+        if (difficulty === 'easy') {
+          // Gently spiral outward: closer undiscovered landmarks first, then further districts
+          score = -dDrone / 180 + Math.random() * 4.5;
+        } else if (difficulty === 'medium') {
+          const distDelta = Math.abs(dDrone - idealDist);
+          score = -distDelta / 220 + Math.random() * 6;
+        } else {
+          // Hard prefers longer cross-city flights
+          score = Math.min(45, dDrone / 160) + Math.random() * 8;
+        }
+        return { l, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const topN = Math.min(ranked.length, difficulty === 'easy' ? 2 : 3);
+    return ranked[Math.floor(Math.random() * topN)].l;
+  }
+
+  _pickPickupForDropoff({ pickups, dropoff, droneLat, droneLng, difficulty, preset }) {
+    const directDist = distanceMeters(droneLat, droneLng, dropoff.lat, dropoff.lng);
+    const candidates = pickups.filter((p) => p.id !== this.lastPickupId || pickups.length === 1);
+    const idealLeg = (preset.minRouteM + preset.maxRouteM) * 0.5;
+
+    const ranked = candidates
+      .map((p) => {
+        const dApproach = distanceMeters(droneLat, droneLng, p.lat, p.lng);
+        const dLeg = distanceMeters(p.lat, p.lng, dropoff.lat, dropoff.lng);
+        const detour = Math.max(0, dApproach + dLeg - directDist);
+        const inBand = dLeg >= preset.minRouteM && dLeg <= preset.maxRouteM;
+        const recentIdx = this.recentPickupIds.indexOf(p.id);
+        const recentPenalty = recentIdx === -1 ? 0 : (this.recentPickupIds.length - recentIdx) * 28;
+
+        let score = (inBand ? 45 : 0) - detour / 35 - recentPenalty + Math.random() * 18;
+
+        // Avoid placing pickup right on top of drop-off
+        if (dLeg < 180) score -= 55;
+
+        // On longer cross-city trips (>2.2km), slightly favor pickups en route for a natural mid-trip charge top-up
+        if (directDist > 2200) {
+          const progress = dApproach / Math.max(1, directDist);
+          if (progress >= 0.2 && progress <= 0.9) score += 28;
+        } else if (difficulty === 'easy') {
+          // Keep pickup close & snappy on short Easy downtown trips
+          score -= dApproach / 95;
+        } else {
+          score -= Math.abs(dLeg - idealLeg) / 140;
+        }
+
+        return { p, score };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const topN = Math.min(ranked.length, 2);
+    return ranked[Math.floor(Math.random() * topN)].p;
   }
 
   _pickScenicWaypoint(pickup, dropoff, landmarks, discSet) {

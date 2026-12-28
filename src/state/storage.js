@@ -269,6 +269,22 @@ export function incrementCityDeliveries(cityId) {
   return map[cityId];
 }
 
+export const MASTERY_DELIVERIES_REQ = 2;
+export const MASTERY_LANDMARKS_REQ = 3;
+
+export function getCityMasteryProgress(cityId) {
+  const deliveries = getCityDeliveriesMap()[cityId] || 0;
+  const discoveredCount = getDiscoveredLandmarks(cityId).length;
+  const mastered = getMasteredProvinces().includes(cityId);
+  return {
+    deliveries,
+    deliveriesReq: MASTERY_DELIVERIES_REQ,
+    discoveredCount,
+    landmarksReq: MASTERY_LANDMARKS_REQ,
+    mastered,
+  };
+}
+
 // Mastery rule: >= 2 deliveries in city OR >= 3 discovered landmarks in city
 export function evaluateMasteryAndRegions(cityId) {
   const unlocked = new Set(getUnlockedProvinces());
@@ -277,7 +293,10 @@ export function evaluateMasteryAndRegions(cityId) {
   const discoveredCount = getDiscoveredLandmarks(cityId).length;
 
   let newlyMasteredProvince = false;
-  if (!mastered.includes(cityId) && (deliveries >= 2 || discoveredCount >= 3)) {
+  if (
+    !mastered.includes(cityId) &&
+    (deliveries >= MASTERY_DELIVERIES_REQ || discoveredCount >= MASTERY_LANDMARKS_REQ)
+  ) {
     mastered.push(cityId);
     safeWrite(STORAGE_KEYS.MASTERED, mastered);
     newlyMasteredProvince = true;

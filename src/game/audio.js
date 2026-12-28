@@ -181,6 +181,17 @@ export class SoundEngine {
     this._tone(1174.66, 0.42, 'triangle', 0.26, 0.24);
   }
 
+  playMasteryFanfare() {
+    this.unlock();
+    // Bright triumphant C-major celebratory fanfare
+    this._tone(523.25, 0.18, 'triangle', 0.28, 0);
+    this._tone(659.25, 0.18, 'triangle', 0.28, 0.09);
+    this._tone(783.99, 0.2, 'triangle', 0.3, 0.18);
+    this._tone(1046.5, 0.36, 'sine', 0.32, 0.28);
+    this._tone(1318.5, 0.44, 'sine', 0.24, 0.38);
+    this._tone(1567.98, 0.52, 'triangle', 0.22, 0.46);
+  }
+
   playBumpThud(severity = 0.5) {
     this.unlock();
     const vol = 0.25 + severity * 0.35;

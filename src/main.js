@@ -4,6 +4,8 @@ import {
   addEarnings,
   awardCityStamp,
   evaluateMasteryAndRegions,
+  getCachedPois,
+  getCityMasteryProgress,
   getCityStamps,
   getDiscoveredLandmarks,
   getDroneStats,
@@ -54,6 +56,8 @@ class VolovoApp {
     this.activeCity = null;
     this.activePois = null;
     this.activeWeather = null;
+    this.cityFlightRadiusM = 4500;
+    this._activeMasteryModal = null;
 
     this.inFlight = false;
     this.paused = false;
@@ -98,6 +102,7 @@ class VolovoApp {
       selCityName: document.getElementById('selCityName'),
       selCityProv: document.getElementById('selCityProv'),
       selCityStamp: document.getElementById('selCityStamp'),
+      selCityMastery: document.getElementById('selCityMastery'),
       selCityLandmarks: document.getElementById('selCityLandmarks'),
       selCityGhost: document.getElementById('selCityGhost'),
       modeSelector: document.getElementById('modeSelector'),
@@ -120,6 +125,9 @@ class VolovoApp {
       hudCitySub: document.getElementById('hudCitySub'),
       hudExplorerBtn: document.getElementById('hudExplorerBtn'),
       hudDiscCount: document.getElementById('hudDiscCount'),
+      hudMasteryChip: document.getElementById('hudMasteryChip'),
+      hudMasteryIcon: document.getElementById('hudMasteryIcon'),
+      hudMasteryText: document.getElementById('hudMasteryText'),
       hudWeatherIcon: document.getElementById('hudWeatherIcon'),
       hudWindText: document.getElementById('hudWindText'),
       hudWindArrow: document.getElementById('hudWindArrow'),
@@ -154,8 +162,21 @@ class VolovoApp {
 
       explorerDrawer: document.getElementById('explorerDrawer'),
       explorerTitle: document.getElementById('explorerTitle'),
+      explorerGoalBox: document.getElementById('explorerGoalBox'),
       explorerList: document.getElementById('explorerList'),
       explorerCloseBtn: document.getElementById('explorerCloseBtn'),
+
+      masteryModal: document.getElementById('masteryModal'),
+      masteryKicker: document.getElementById('masteryKicker'),
+      masteryTitle: document.getElementById('masteryTitle'),
+      masteryLead: document.getElementById('masteryLead'),
+      masteryDeliveryNote: document.getElementById('masteryDeliveryNote'),
+      masteryRegionBanner: document.getElementById('masteryRegionBanner'),
+      masteryStats: document.getElementById('masteryStats'),
+      masteryStampTip: document.getElementById('masteryStampTip'),
+      masteryCloseBtn: document.getElementById('masteryCloseBtn'),
+      masteryGoMapBtn: document.getElementById('masteryGoMapBtn'),
+      masteryKeepFlyingBtn: document.getElementById('masteryKeepFlyingBtn'),
 
       flightWarnings: document.getElementById('flightWarnings'),
       hudBattFill: document.getElementById('hudBattFill'),
@@ -219,6 +240,10 @@ class VolovoApp {
       },
       onMuteToggle: () => this.toggleMute(),
       onPauseToggle: () => {
+        if (this.el.masteryModal && !this.el.masteryModal.classList.contains('hidden')) {
+          this.closeAllModalsAndResume();
+          return;
+        }
         if (!this.el.discoveryCard.classList.contains('hidden')) {
           this.hideDiscoveryCard();
           return;
@@ -516,6 +541,9 @@ class VolovoApp {
     if (!this.el.settingsModal.classList.contains('hidden')) {
       this.el.settingsModalTitle.textContent = this.inFlight ? t('settingsPausedTitle') : t('settingsTitle');
     }
+    if (this._activeMasteryModal && this.el.masteryModal && !this.el.masteryModal.classList.contains('hidden')) {
+      this._renderMasteryModal();
+    }
   }
 
   _bindSegControl(container, initialVal, onChange) {
@@ -543,13 +571,28 @@ class VolovoApp {
     this.el.hudMuteBtn.addEventListener('click', () => this.toggleMute());
     this.el.hudGarageBtn.addEventListener('click', () => {
       this.paused = true;
+      this.input.keys.clear();
       this.garageModal.open();
     });
     this.el.hudAlbumBtn.addEventListener('click', () => {
       this.paused = true;
+      this.input.keys.clear();
       this.albumModal.open('postcards');
     });
     this.el.hudPauseBtn.addEventListener('click', () => this.openSettingsModal(true));
+
+    this.el.hudMasteryChip?.addEventListener('click', () => {
+      if (!this.activeCity) return;
+      const prog = getCityMasteryProgress(this.activeCity.id);
+      if (prog.mastered) {
+        this.openMasteryModal({ mode: 'summary' });
+      } else {
+        this.el.explorerDrawer.classList.toggle('hidden');
+        if (!this.el.explorerDrawer.classList.contains('hidden')) {
+          this._renderExplorerDrawer();
+        }
+      }
+    });
 
     this.el.hudOrderCard.addEventListener('click', () => {
       this._setOrderCardExpanded(!this.el.hudOrderCard.classList.contains('is-expanded'));
@@ -594,6 +637,17 @@ class VolovoApp {
     this.el.returnToMapBtn.addEventListener('click', () => {
       this.el.settingsModal.classList.add('hidden');
       this.returnToStartScreen();
+    });
+
+    this.el.masteryCloseBtn?.addEventListener('click', () => this.closeAllModalsAndResume());
+    this.el.masteryKeepFlyingBtn?.addEventListener('click', () => this.closeAllModalsAndResume());
+    this.el.masteryGoMapBtn?.addEventListener('click', () => {
+      this.el.masteryModal?.classList.add('hidden');
+      this._activeMasteryModal = null;
+      this.returnToStartScreen();
+    });
+    this.el.masteryModal?.addEventListener('click', (e) => {
+      if (e.target === this.el.masteryModal) this.closeAllModalsAndResume();
     });
 
     this.el.setTimeOfDay.addEventListener('change', () => {
@@ -663,6 +717,8 @@ class VolovoApp {
   returnToStartScreen() {
     this.inFlight = false;
     this.paused = false;
+    this._activeMasteryModal = null;
+    this.el.masteryModal?.classList.add('hidden');
     this.missions.clearOrder();
     this.ghost.stopRecording();
     this.scene.updateGhostPose(null);
@@ -708,8 +764,23 @@ class VolovoApp {
 
     this.el.selCityStamp.textContent = hasStamp ? t('cityStamped') : t('noStamp');
     this.el.selCityStamp.classList.toggle('earned', hasStamp);
+    this.el.selCityStamp.title = t('cityStampTip');
 
-    const expectedTotal = city.id === 'madrid' ? 17 : city.id === 'palencia' || city.id === 'barcelona' ? 6 : Math.max(6, disc.length);
+    const prog = getCityMasteryProgress(city.id);
+    if (this.el.selCityMastery) {
+      this.el.selCityMastery.textContent = prog.mastered
+        ? t('masteryCardDone')
+        : t('masteryCardTodo', { d: prog.deliveries, req: prog.deliveriesReq });
+      this.el.selCityMastery.classList.toggle('is-mastered', prog.mastered);
+    }
+
+    const cachedPois = getCachedPois(city.name);
+    const expectedTotal =
+      city.id === 'madrid'
+        ? 17
+        : city.id === 'palencia' || city.id === 'barcelona'
+          ? 6
+          : Math.max(6, cachedPois?.landmarks?.length || 0, disc.length);
     this.el.selCityLandmarks.textContent = `${disc.length} / ${expectedTotal}`;
     this.el.selCityGhost.textContent = ghost ? `${ghost.duration}s PB` : t('noRecordYet');
 
@@ -738,6 +809,16 @@ class VolovoApp {
       this.activeCity = city;
       this.activePois = pois;
       this.activeWeather = weather;
+
+      // Ensure city flight perimeter always encloses every landmark, pickup, and charger + margin
+      let farthestPoiM = 0;
+      for (const list of [pois.landmarks, pois.pickups, pois.chargers]) {
+        for (const pt of list || []) {
+          const d = distanceMeters(city.lat, city.lng, pt.lat, pt.lng);
+          if (d > farthestPoiM) farthestPoiM = d;
+        }
+      }
+      this.cityFlightRadiusM = Math.max(2400, (city.radiusKm || 3) * 1450, farthestPoiM + 1600);
 
       const discIds = getDiscoveredLandmarks(city.id);
       this.scene.setMapStyle('voyager');
@@ -850,6 +931,7 @@ class VolovoApp {
 
     this._syncWalletUi();
     this._syncDiscoveredCountUi();
+    this._syncMasteryHudUi();
     this._syncOrderToggleUi();
   }
 
@@ -880,10 +962,69 @@ class VolovoApp {
     this.el.hudDiscCount.textContent = `${matched}/${total}`;
   }
 
+  _syncMasteryHudUi() {
+    if (!this.activeCity || !this.el.hudMasteryChip) return;
+    const prog = getCityMasteryProgress(this.activeCity.id);
+    this.el.hudMasteryChip.classList.toggle('is-mastered', prog.mastered);
+    if (prog.mastered) {
+      this.el.hudMasteryIcon.textContent = '★';
+      this.el.hudMasteryText.textContent = t('hudMasteryDone');
+      this.el.hudMasteryChip.title = t('hudMasteryTitleDone');
+    } else if (this.settings.gameMode === 'free') {
+      this.el.hudMasteryIcon.textContent = '🏁';
+      this.el.hudMasteryText.textContent = t('hudMasteryFree', {
+        l: Math.min(prog.discoveredCount, prog.landmarksReq),
+        req: prog.landmarksReq,
+      });
+      this.el.hudMasteryChip.title = t('hudMasteryTitleTodo', {
+        dReq: prog.deliveriesReq,
+        lReq: prog.landmarksReq,
+      });
+    } else {
+      this.el.hudMasteryIcon.textContent = '🏁';
+      this.el.hudMasteryText.textContent = t('hudMasteryDelivery', {
+        d: Math.min(prog.deliveries, prog.deliveriesReq),
+        req: prog.deliveriesReq,
+      });
+      this.el.hudMasteryChip.title = t('hudMasteryTitleTodo', {
+        dReq: prog.deliveriesReq,
+        lReq: prog.landmarksReq,
+      });
+    }
+  }
+
   _renderExplorerDrawer() {
     if (!this.activeCity || !this.activePois) return;
     const discSet = new Set(getDiscoveredLandmarks(this.activeCity.id));
+    const prog = getCityMasteryProgress(this.activeCity.id);
+    const hasStamp = getCityStamps().includes(this.activeCity.id);
+
     this.el.explorerTitle.textContent = t('explorerTitle', { city: this.activeCity.name });
+    if (this.el.explorerGoalBox) {
+      this.el.explorerGoalBox.innerHTML = `
+        <div class="exp-goal-row">
+          <span class="exp-goal-badge ${prog.mastered ? 'done' : ''}">
+            ${prog.mastered ? t('explorerGoalMastered') : t('explorerGoalTodo')}
+          </span>
+          <small>${prog.deliveries}/${prog.deliveriesReq} 📦 · ${prog.discoveredCount}/${prog.landmarksReq} ★</small>
+        </div>
+        <div class="exp-goal-sub">
+          ${prog.mastered ? (hasStamp ? t('explorerStampEarned') : t('explorerStampTodo')) : t('explorerGoalDetail', {
+            d: prog.deliveries,
+            dReq: prog.deliveriesReq,
+            l: prog.discoveredCount,
+            lReq: prog.landmarksReq,
+          })}
+        </div>
+        <button type="button" class="btn small ${prog.mastered ? 'primary' : 'ghost'} exp-map-btn" id="expBackMapBtn">
+          ${t('explorerBackMapBtn')}
+        </button>
+      `;
+      this.el.explorerGoalBox.querySelector('#expBackMapBtn')?.addEventListener('click', () => {
+        this.returnToStartScreen();
+      });
+    }
+
     this.el.explorerList.innerHTML = this.activePois.landmarks
       .map((lm) => {
         const isD = discSet.has(lm.id);
@@ -895,6 +1036,98 @@ class VolovoApp {
         `;
       })
       .join('');
+  }
+
+  openMasteryModal({ mode = 'mastered', earnedRegions = [], delivery = null } = {}) {
+    if (!this.activeCity || !this.el.masteryModal) return;
+    this._activeMasteryModal = { mode, earnedRegions, delivery };
+    this.paused = true;
+    this.input.keys.clear();
+    this.el.explorerDrawer.classList.add('hidden');
+    this.hideDiscoveryCard();
+    if (mode !== 'summary') {
+      this.sound.playMasteryFanfare();
+    }
+    this._renderMasteryModal();
+    this.el.masteryModal.classList.remove('hidden');
+  }
+
+  _renderMasteryModal() {
+    if (!this.activeCity || !this._activeMasteryModal) return;
+    const { mode, earnedRegions = [], delivery = null } = this._activeMasteryModal;
+    const city = this.activeCity;
+    const prog = getCityMasteryProgress(city.id);
+    const totalLm = this.activePois?.landmarks?.length || Math.max(6, prog.discoveredCount);
+    const discIds = getDiscoveredLandmarks(city.id);
+    const matchedLm = this.activePois?.landmarks
+      ? this.activePois.landmarks.filter((l) => discIds.includes(l.id)).length
+      : prog.discoveredCount;
+    const hasStamp = getCityStamps().includes(city.id);
+
+    const isComplete = mode === 'complete';
+    const isSummary = mode === 'summary';
+
+    this.el.masteryKicker.textContent = isComplete
+      ? t('masteryKickerComplete')
+      : isSummary
+        ? t('masteryKickerSummary')
+        : t('masteryKickerDone');
+    this.el.masteryKicker.classList.toggle('is-complete', isComplete);
+
+    this.el.masteryTitle.textContent = isComplete
+      ? t('masteryTitleComplete', { city: city.name })
+      : t('masteryTitleDone', { city: city.name });
+
+    this.el.masteryLead.innerHTML = isComplete
+      ? t('masteryLeadComplete', { city: city.name, total: totalLm })
+      : isSummary
+        ? t('masteryLeadSummary', { province: city.province, city: city.name })
+        : t('masteryLeadDone', { province: city.province, city: city.name });
+
+    if (delivery) {
+      this.el.masteryDeliveryNote.innerHTML = t('masteryDeliveryLine', {
+        dropoff: delivery.dropoff.name,
+        payout: delivery.totalPayout,
+      });
+      this.el.masteryDeliveryNote.classList.remove('hidden');
+    } else {
+      this.el.masteryDeliveryNote.classList.add('hidden');
+    }
+
+    if (earnedRegions && earnedRegions.length > 0) {
+      const ac = earnedRegions[0];
+      this.el.masteryRegionBanner.innerHTML = t('masteryRegionBonus', {
+        badge: ac.badge,
+        name: ac.name,
+        bonus: ac.bonus,
+      });
+      this.el.masteryRegionBanner.classList.remove('hidden');
+    } else {
+      this.el.masteryRegionBanner.classList.add('hidden');
+    }
+
+    this.el.masteryStats.innerHTML = `
+      <div class="mastery-stat-box ${prog.deliveries >= prog.deliveriesReq ? 'earned' : ''}">
+        <span>${t('masteryStatDeliveries')}</span>
+        <strong>${prog.deliveries}</strong>
+      </div>
+      <div class="mastery-stat-box ${matchedLm >= totalLm ? 'earned' : ''}">
+        <span>${t('masteryStatLandmarks')}</span>
+        <strong>${matchedLm}/${totalLm}</strong>
+      </div>
+      <div class="mastery-stat-box ${hasStamp ? 'earned' : ''}">
+        <span>${t('masteryStatStamp')}</span>
+        <strong>${hasStamp ? t('masteryStatStampYes') : t('masteryStatStampNo')}</strong>
+      </div>
+    `;
+
+    this.el.masteryStampTip.innerHTML = hasStamp
+      ? t('masteryStampEarnedTip', { city: city.name })
+      : t('masteryStampTodoTip', { city: city.name });
+    this.el.masteryStampTip.classList.toggle('earned', hasStamp);
+
+    this.el.masteryGoMapBtn.textContent = t('masteryBtnGoMap');
+    this.el.masteryKeepFlyingBtn.textContent = t('masteryBtnKeepFlying', { city: city.name });
   }
 
   cycleCameraView() {
@@ -918,7 +1151,10 @@ class VolovoApp {
   }
 
   openSettingsModal(inFlight) {
-    if (inFlight) this.paused = true;
+    if (inFlight) {
+      this.paused = true;
+      this.input.keys.clear();
+    }
     this.el.settingsModalTitle.textContent = inFlight ? t('settingsPausedTitle') : t('settingsTitle');
     this.el.inFlightPauseActions.classList.toggle('hidden', !inFlight);
 
@@ -935,6 +1171,8 @@ class VolovoApp {
 
   closeAllModalsAndResume() {
     this.el.settingsModal.classList.add('hidden');
+    this.el.masteryModal?.classList.add('hidden');
+    this._activeMasteryModal = null;
     this.garageModal.close();
     this.albumModal.close();
     document.activeElement?.blur?.();
@@ -1068,6 +1306,9 @@ class VolovoApp {
     if (insideRing) {
       const newStamp = awardCityStamp(this.activeCity.id);
       this._discoverLandmark(nearestLm, false);
+      if (newStamp && !this.el.explorerDrawer.classList.contains('hidden')) {
+        this._renderExplorerDrawer();
+      }
       this.showFactPill(
         newStamp
           ? t('pillPostcardStamp', { city: this.activeCity.name, name: nearestLm.name })
@@ -1084,20 +1325,47 @@ class VolovoApp {
     });
   }
 
-  _discoverLandmark(lm, showPill = true) {
-    if (!this.activeCity || !lm) return false;
+  _discoverLandmark(lm, showPillOrOpts = true) {
+    if (!this.activeCity || !lm) return { isNew: false, allExploredNow: false };
+    const opts =
+      typeof showPillOrOpts === 'object' && showPillOrOpts !== null
+        ? showPillOrOpts
+        : { showPill: Boolean(showPillOrOpts), deferMasteryCheck: false };
+    const { showPill = true, deferMasteryCheck = false } = opts;
+
     const res = markLandmarkDiscovered(this.activeCity.id, lm.id);
-    if (!res.isNew) return false;
+    if (!res.isNew) return { isNew: false, allExploredNow: false };
 
     this.scene.markLandmarkDiscovered(lm.id);
     this._syncDiscoveredCountUi();
-    const { newlyMasteredProvince, earnedRegions } = evaluateMasteryAndRegions(this.activeCity.id);
-    this._announceMasteryAndRegions(newlyMasteredProvince, earnedRegions);
+
+    const totalLm = this.activePois?.landmarks?.length || 0;
+    const discIds = getDiscoveredLandmarks(this.activeCity.id);
+    const matchedLm = this.activePois?.landmarks
+      ? this.activePois.landmarks.filter((l) => discIds.includes(l.id)).length
+      : discIds.length;
+    const allExploredNow = totalLm > 0 && matchedLm >= totalLm;
 
     this.trackEvent('landmark_discover', {
       city: this.activeCity.id,
       landmark_id: lm.id,
     });
+
+    if (!deferMasteryCheck) {
+      const { newlyMasteredProvince, earnedRegions } = evaluateMasteryAndRegions(this.activeCity.id);
+      this._syncMasteryHudUi();
+      if (!this.el.explorerDrawer.classList.contains('hidden')) {
+        this._renderExplorerDrawer();
+      }
+      if (newlyMasteredProvince || allExploredNow) {
+        this._handleCityMilestone({
+          newlyMasteredProvince,
+          allExploredNow,
+          earnedRegions,
+        });
+        return { isNew: true, allExploredNow };
+      }
+    }
 
     if (showPill) {
       this.sound.playDiscoveryChime();
@@ -1106,26 +1374,20 @@ class VolovoApp {
         4500
       );
     }
-    return true;
+    return { isNew: true, allExploredNow };
   }
 
-  _announceMasteryAndRegions(newlyMasteredProvince, earnedRegions) {
+  _handleCityMilestone({ newlyMasteredProvince, allExploredNow, earnedRegions = [], delivery = null }) {
     if (earnedRegions && earnedRegions.length > 0) {
       this.profile = getProfile();
       this._syncWalletUi();
-      const ac = earnedRegions[0];
-      this.sound.playPayoutSound();
-      setTimeout(() => {
-        this.showFactPill(
-          t('pillRegionStamp', { badge: ac.badge, name: ac.name, bonus: ac.bonus }),
-          5500
-        );
-      }, 900);
-    } else if (newlyMasteredProvince && this.activeCity) {
-      setTimeout(() => {
-        this.showFactPill(t('pillMastered', { province: this.activeCity.province }), 4200);
-      }, 700);
     }
+    this._syncMasteryHudUi();
+    if (!this.el.explorerDrawer.classList.contains('hidden')) {
+      this._renderExplorerDrawer();
+    }
+    const mode = newlyMasteredProvince ? 'mastered' : 'complete';
+    this.openMasteryModal({ mode, earnedRegions, delivery });
   }
 
   _loop(nowMs) {
@@ -1151,6 +1413,7 @@ class VolovoApp {
           weather: this.activeWeather,
           droneStats,
           city: this.activeCity,
+          maxPoiRadiusM: this.cityFlightRadiusM,
           proj: this.scene.proj,
           colliders: this.scene.colliders,
           chargers: this.activePois?.chargers,
@@ -1193,10 +1456,38 @@ class VolovoApp {
               incrementCityDeliveries(this.activeCity.id);
               this._syncWalletUi();
 
-              const isNewDisc = this._discoverLandmark(completed.dropoff, false);
+              const discRes = this._discoverLandmark(completed.dropoff, {
+                showPill: false,
+                deferMasteryCheck: true,
+              });
+              const isNewDisc = discRes.isNew;
               const ghostRes = this.ghost.finishAndMaybeSave(`${completed.pickup.name} → ${completed.dropoff.name}`);
               const { newlyMasteredProvince, earnedRegions } = evaluateMasteryAndRegions(this.activeCity.id);
-              this._announceMasteryAndRegions(newlyMasteredProvince, earnedRegions);
+              this._syncMasteryHudUi();
+              if (!this.el.explorerDrawer.classList.contains('hidden')) {
+                this._renderExplorerDrawer();
+              }
+
+              this.trackEvent('delivery_complete', {
+                city: this.activeCity.id,
+                difficulty: this.settings.difficulty,
+                payout: completed.totalPayout,
+                vip_type: completed.vipType || 'standard',
+                scenic_collected: Boolean(completed.breakdown.scenicBonus > 0),
+                is_new_pb: Boolean(ghostRes.isNewPB),
+              });
+
+              this._spawnNextOrder();
+
+              if (newlyMasteredProvince || discRes.allExploredNow) {
+                this._handleCityMilestone({
+                  newlyMasteredProvince,
+                  allExploredNow: discRes.allExploredNow,
+                  earnedRegions,
+                  delivery: completed,
+                });
+                return;
+              }
 
               const b = completed.breakdown;
               const extras = [];
@@ -1213,17 +1504,6 @@ class VolovoApp {
                 fact: localizeLandmarkFact(completed.dropoff, this.activeCity),
                 payoutLine: `+€${completed.totalPayout}${extras.length ? `  (${extras.join(' · ')})` : ''}`,
               });
-
-              this.trackEvent('delivery_complete', {
-                city: this.activeCity.id,
-                difficulty: this.settings.difficulty,
-                payout: completed.totalPayout,
-                vip_type: completed.vipType || 'standard',
-                scenic_collected: Boolean(b.scenicBonus > 0),
-                is_new_pb: Boolean(ghostRes.isNewPB),
-              });
-
-              this._spawnNextOrder();
             },
           });
         }
